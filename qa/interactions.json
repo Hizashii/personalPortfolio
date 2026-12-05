@@ -1,0 +1,10 @@
+{
+  "portrait": {
+    "filter": "none",
+    "overlays": 0
+  },
+  "menuTrap": true,
+  "seal": "SVG copied.",
+  "email": "Email copied.",
+  "noJsText": "Problem\n\nApplyer brings role discovery, tailored documents, and application tracking into one product. I work on it as a founding engineer with a small team.\n\nThe job feed illustrates an important engineering problem: someone can change filters while a slow search is still running. Responses can arrive out of order.\n\nApproach\n\nLatest intent wins. Associate each search with a request identity. Ignore a response when its identity no longer matches the active search. Cancelling obsolete work can reduce wasted requests, but the identity check still protects the interface.\n\nBound the collection. Request a defined page rather than an unbounded result set. This bounds response size and rendering work, with the trade-off that the interface must offer a clear next-page action.\n\nKeep failure distinct from empty results. Preserve the filters and give a retry action when a request fails. An error must not look like there are no jobs.\n\nResult\n\nThe local replay below demonstrates the request-ordering rule using sample data. It does not call production systems or establish production performance.\n\nTODO(content): confirmed stack, exact contribution to this flow, production verification output, and product outcome.\n\nWhat I’d do next\n\nVerify filter changes during loading, late responses, page boundaries, empty responses, and failure recovery against the production implementation.\n\nReplay a slow search\n\nLocal simulation. A newer filter resolves first; the older response is ignored.\n\nStart replayReset\n\nReady to replay.\n\nStart the replay to inspect request ordering.\n\nSample data only. No production requests or personal information."
+}

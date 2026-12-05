@@ -6,8 +6,8 @@ summary: AI-assisted job applications. Find roles, tailor documents, and track e
 role: Founding engineer · Small product team
 stack: []
 outcome: 'TODO(content): verified product outcome.'
-cover: /assets/applyer/applyer-jobs.webp
-frames: [/assets/applyer/applyer-process.webp, /assets/applyer/applyer-applications.webp]
+cover: ../../assets/projects/applyer.webp
+frames: [../../assets/projects/process.webp, ../../assets/projects/applications.webp]
 live: https://applyer.dk/
 problem: A slow search can return after filters change and overwrite newer results.
 approach: Bound each page and only let the latest search update the feed.
