@@ -1,0 +1,6 @@
+---
+import {Picture} from 'astro:assets';
+import applyer from '../assets/projects/applyer.webp';
+const { title, cover, priority=false }=Astro.props;
+---
+<div class="project-frame">{cover ? <Picture src={applyer} formats={['avif','webp']} widths={[360,720,1200]} sizes="(max-width:900px) 90vw, 45vw" alt={`${title} product interface`} loading={priority?'eager':'lazy'} fetchpriority={priority?'high':'auto'}/> : <div class="type-visual"><small>{title==='SPECTRE'?'Access analysis / deterministic engine':'Freight workflow / web platform'}</small><strong>{title}</strong><span>{title==='SPECTRE'?'Access path → Proposed fix → Verification':'Spreadsheet → Shared workflow'}</span><small>TODO(content): approved project screenshot</small></div>}</div>
