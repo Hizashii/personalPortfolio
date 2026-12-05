@@ -1,0 +1,1 @@
+export const experience=[{org:'Weblager',role:'Full-stack web developer · Part-time',detail:'Web application development.'},{org:'Visma Creditro',role:'Full-stack developer',detail:'NestJS, Go, and Vue.'},{org:'Microsoft',role:'Technical support',detail:'Exchange Online, Azure, and licensing.'},{org:'Cisco',role:'Technical support',detail:'Bulgaria.'}];
