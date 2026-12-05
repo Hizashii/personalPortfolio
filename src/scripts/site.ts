@@ -1,0 +1,16 @@
+export {};
+function initialize(){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dialog=document.querySelector<HTMLDialogElement>('.menu-sheet');
+ document.querySelector('[data-menu-open]')?.addEventListener('click',()=>dialog?.showModal());
+ document.querySelector('[data-menu-close]')?.addEventListener('click',()=>dialog?.close());
+ dialog?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>dialog.close()));
+ if(!reduced){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('reveal-ready');observer.unobserve(entry.target)}}),{threshold:.15});document.querySelectorAll('[data-reveal]').forEach(e=>observer.observe(e));
+ document.querySelectorAll<HTMLElement>('[data-frame-stack]').forEach(stack=>{let visible=false;let index=0;const frames=Array.from(stack.querySelectorAll<HTMLElement>('.project-frame'));const caption=document.querySelector('[data-frame-caption]');const io=new IntersectionObserver(([entry])=>visible=entry.isIntersecting);io.observe(stack);const timer=setInterval(()=>{if(!visible||document.hidden||!stack.isConnected)return;index=(index+1)%frames.length;frames.forEach((f,i)=>f.dataset.position=String((i-index+frames.length)%frames.length));if(caption)caption.textContent=frames[index]?.dataset.title??'';},3600);document.addEventListener('astro:before-swap',()=>{clearInterval(timer);io.disconnect()},{once:true});});
+ const marquee=document.querySelector('.marquee');if(marquee)new IntersectionObserver(([e])=>marquee.classList.toggle('paused',!e.isIntersecting)).observe(marquee);
+ }
+ document.querySelector('[data-copy-email]')?.addEventListener('click',async()=>{const feedback=document.querySelector('[data-copy-feedback]');try{await navigator.clipboard.writeText('Luchezar.DD@protonmail.com');if(feedback)feedback.textContent='Email copied.';}catch{if(feedback)feedback.textContent='Copy unavailable. Select the email address to copy it.';}});
+ const stretch=document.querySelector<HTMLElement>('[data-stretch]');let scheduled=false;stretch?.addEventListener('pointermove',event=>{if(reduced||scheduled)return;scheduled=true;requestAnimationFrame(()=>{const rect=stretch.getBoundingClientRect();stretch.style.fontVariationSettings=`"wdth" ${62+Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*63}`;scheduled=false;});});
+ const name=document.querySelector<HTMLInputElement>('[data-hanko-name]');const glyph=document.querySelector('[data-hanko-glyph]');name?.addEventListener('input',()=>{if(glyph)glyph.textContent=name.value.trim().slice(0,4)||'LD';});document.querySelector('[data-copy-seal]')?.addEventListener('click',async()=>{const content=(name?.value.trim().slice(0,4)||'LD').replace(/[<>&"']/g,'');const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="6" fill="#8E1B1B"/><text x="60" y="72" text-anchor="middle" font-size="30" fill="#ECEAE4">${content}</text></svg>`;const feedback=document.querySelector('[data-seal-feedback]');try{await navigator.clipboard.writeText(svg);if(feedback)feedback.textContent='SVG copied.';}catch{if(feedback)feedback.textContent='Copy unavailable in this browser.';}});
+}
+document.addEventListener('astro:page-load',initialize);
