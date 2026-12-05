@@ -1,0 +1,260 @@
+[
+  {
+    "route": "/",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "light",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "light",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "light",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "dark",
+    "width": 390,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "dark",
+    "width": 768,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/spectre/",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/applyer/",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/work/freight-desk/",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/404",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "route": "/styleguide",
+    "theme": "dark",
+    "width": 1440,
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "menuClosed": true
+  },
+  {
+    "replay": "Older response ignored. Copenhagen results remain."
+  }
+]
