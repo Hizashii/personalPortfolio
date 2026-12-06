@@ -25,7 +25,7 @@ export const learned = [
 export const languages = [
   { name: 'Bulgarian', level: 'Native', note: '.' },
   { name: 'English', level: 'Fluent', note: ', I work in it every day.' },
-  { name: 'Polish', level: 'Fluent', note: '.' },
+  { name: 'Polish', level: 'B1', note: ', still learning.' },
   { name: 'Japanese', level: 'Fluent', note: ', studied formally and used in Japan. I won an international public-speaking competition in it at 17.' },
   { name: 'Danish', level: 'A2', note: ' and climbing.' },
 ];

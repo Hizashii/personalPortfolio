@@ -116,7 +116,7 @@ export const skills: Skill[] = [
   { kind: 'Skill', title: 'Japanese', glyph: '日本語', rating: 5, caption: 'Public-speaking champion at 17', jp: true },
   { kind: 'Skill', title: 'Bulgarian', glyph: 'БГ', rating: 5, caption: 'Native' },
   { kind: 'Skill', title: 'English', glyph: 'EN', rating: 5, caption: 'Every working day' },
-  { kind: 'Skill', title: 'Polish', glyph: 'PL', rating: 4, caption: 'Fluent' },
+  { kind: 'Skill', title: 'Polish', glyph: 'PL', rating: 3, caption: 'B1' },
   { kind: '!Skill', title: 'Danish', glyph: 'DA', rating: 2, caption: 'A2 and climbing' },
   { kind: 'Skill', title: 'Linux', glyph: '$_', rating: 4, caption: 'Arch, Fedora, Omarchy, all customised' },
   { kind: 'Skill', title: 'Explaining systems', glyph: '?!', rating: 5, caption: 'Microsoft and Cisco support taught me' },
