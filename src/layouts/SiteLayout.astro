@@ -16,7 +16,7 @@ import { ClientRouter } from 'astro:transitions';
 
 interface Props { title?: string; description?: string; tone?: 'light' | 'dark' }
 const {
-  title = 'Lachezar Dimchov — Full-stack engineer & consultant',
+  title = 'Lachezar Dimchov - Full-stack engineer & consultant',
   description = 'Full-stack engineer and consultant in Denmark. Web platforms, internal tools, integrations, and security-minded systems.',
   tone = 'light',
 } = Astro.props;
@@ -42,7 +42,7 @@ const ogUrl = canonical ? new URL(`/og/${og}.png`, canonical).href : `/og/${og}.
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
-    <meta name="robots" content={Astro.url.pathname.includes('styleguide') ? 'noindex, nofollow' : 'index, follow'} />
+    <meta name="robots" content="index, follow" />
     <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
     <script is:inline>

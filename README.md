@@ -1,4 +1,4 @@
-# Lachezar Dimchov — portfolio
+# Lachezar Dimchov - portfolio
 
 Static portfolio built with Astro, TypeScript, and CSS.
 

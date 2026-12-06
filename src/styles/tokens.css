@@ -1,4 +1,4 @@
-/* Ink & Paper — design tokens. Light only: dark is used as full-bleed bands, never as a page theme. */
+/* Ink & Paper - design tokens. Light only: dark is used as full-bleed bands, never as a page theme. */
 :root {
   color-scheme: light;
   --paper: #ECEAE4;

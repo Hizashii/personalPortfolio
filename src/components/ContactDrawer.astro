@@ -93,7 +93,7 @@ import { contact } from '../data/site';
         form.querySelector<HTMLElement>(!name ? '[name=name]' : !/^\S+@\S+\.\S+$/.test(email) ? '[name=email]' : '[name=message]')?.focus();
         return;
       }
-      const body = `${message}\n\n— ${name} (${email})`;
+      const body = `${message}\n\n- ${name} (${email})`;
       window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Project enquiry from ${name}`)}&body=${encodeURIComponent(body)}`;
       status.textContent = `Your email app should open now. If it doesn't, write to ${contact.email}.`;
     };
