@@ -11,6 +11,14 @@ Nothing here is shown on the site until it is filled in.
 - **Skill cards** — `src/data/showcase.ts` → `skills`. Add one fun !skill of your own.
 - **Stack** — only list tools you can talk about for five minutes in an interview (Rust, Win32, Terraform, Ansible and Oracle Cloud are listed today).
 
+## New pages (December 2026) — read the copy
+- **About** — all text is in `src/data/about.ts`: intro, the "Where I learned it" carousel, the typed [Languages] block, the Japanese details carousel, the terminal and the FAQ. Every line comes from facts already on the site or your CV, but the wording is mine: change anything that doesn't sound like you. The FAQ is the most worth reviewing (add freelance or availability answers only if you want them public).
+- **Lab** (`src/pages/lab.astro`) — the 3 case studies and 6 experiments sit on the 9 star points of a go board. Posters for Tax helper, Variable type toy and Hanko maker are generated graphics, not screenshots; the Tax helper one shows example numbers and is labelled as such.
+- **Extra** (`src/pages/extra.astro`) — "now" block, five entries and a colophon. Add real notes or articles here when you write them.
+- **Contact form** — opens the visitor's email app with the message filled in (`mailto:`). There is no backend. If you want messages delivered without an email app, plug in a form service later.
+- **/styleguide** — still the old design (pill buttons, mentions dark mode). Update it or delete the page.
+- **`public/Ink & Paper — portfolio style guide/`** — this folder is published as-is at that URL. Move it out of `public/` if it's only for you.
+
 ## Still needed
 - `PUBLIC_SITE_URL` for canonical URLs and the sitemap.
 - Case-study results for SPECTRE, Applyer and Freight desk (`results` / `outcome` fields; anything starting with `TODO` stays hidden).

@@ -10,19 +10,22 @@ import '@fontsource/zen-kaku-gothic-new/700.css';
 import '@fontsource/shippori-mincho/600.css';
 import '@fontsource/shippori-mincho/800.css';
 import MotionPanel from '../components/MotionPanel.astro';
+import PageTransition from '../components/PageTransition.astro';
+import ContactDrawer from '../components/ContactDrawer.astro';
 import { ClientRouter } from 'astro:transitions';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; tone?: 'light' | 'dark' }
 const {
   title = 'Lachezar Dimchov — Full-stack engineer & consultant',
   description = 'Full-stack engineer and consultant in Denmark. Web platforms, internal tools, integrations, and security-minded systems.',
+  tone = 'light',
 } = Astro.props;
 const canonical = import.meta.env.PUBLIC_SITE_URL ? new URL(Astro.url.pathname, import.meta.env.PUBLIC_SITE_URL).href : undefined;
 const og = Astro.url.pathname.includes('/work/') ? Astro.url.pathname.split('/')[2] : 'home';
 const ogUrl = canonical ? new URL(`/og/${og}.png`, canonical).href : `/og/${og}.png`;
 ---
 <!doctype html>
-<html lang="en" transition:animate="fade">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -48,11 +51,13 @@ const ogUrl = canonical ? new URL(`/og/${og}.png`, canonical).href : `/og/${og}.
     </script>
     <ClientRouter />
   </head>
-  <body>
+  <body class:list={[{ 'tone-dark': tone === 'dark' }]}>
     <a class="skip" href="#main">Skip to content</a>
     <canvas class="dot-grid" data-dot-grid aria-hidden="true" transition:persist="dot-grid"></canvas>
     <slot />
     <MotionPanel />
+    <ContactDrawer />
+    <PageTransition />
     <div class="scroll-pill" aria-hidden="true"><span data-scroll-dot></span></div>
     <span class="cursor-label" data-cursor-label aria-hidden="true"></span>
     <script>

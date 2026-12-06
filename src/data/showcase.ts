@@ -101,13 +101,13 @@ export const temariItems = [
   { name: 'SPECTRE', role: 'security tooling', href: '/work/spectre/', img: '/media/spectre-panel.webp' },
   { name: 'Applyer', role: 'product engineer', href: '/work/applyer/', img: '/media/applyer-panel.webp' },
   { name: 'Freight desk', role: 'client platform', href: '/work/freight-desk/', img: '/media/freight-desk-panel.webp' },
-  { name: 'Kiwi', role: 'desktop + ai', href: '/#experiments', img: '/media/kiwi-panel.webp' },
-  { name: 'DockProof', role: 'hackathon build', href: '/#experiments', img: '/media/dockproof-panel.webp' },
-  { name: 'QWaiter', role: 'full-stack developer', href: '/#experiments', img: '/media/qwaiter-panel.webp' },
-  { name: 'Tax helper', role: 'ai tooling', href: '/#experiments' },
-  { name: 'Hanko maker', role: 'creative coding', href: '/#experiments' },
-  { name: 'About me', role: 'consultant', href: '/#about', img: '/media/portrait-panel.webp' },
-  { name: 'Contact', role: 'say hello', href: '/#contact' },
+  { name: 'Kiwi', role: 'desktop + ai', href: '/lab/#kiwi', img: '/media/kiwi-panel.webp' },
+  { name: 'DockProof', role: 'hackathon build', href: '/lab/#dockproof', img: '/media/dockproof-panel.webp' },
+  { name: 'QWaiter', role: 'full-stack developer', href: '/lab/#qwaiter', img: '/media/qwaiter-panel.webp' },
+  { name: 'Tax helper', role: 'ai tooling', href: '/lab/#tax-helper' },
+  { name: 'Hanko maker', role: 'creative coding', href: '/lab/#hanko' },
+  { name: 'About me', role: 'consultant', href: '/about/', img: '/media/portrait-panel.webp' },
+  { name: 'Contact', role: 'say hello', href: '#contact-form' },
 ];
 
 export type Skill = { kind: 'Skill' | '!Skill'; title: string; glyph: string; rating: number; caption: string; jp?: boolean };

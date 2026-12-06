@@ -1,4 +1,25 @@
 ---
-import SiteLayout from '../layouts/SiteLayout.astro';import SiteNav from '../components/SiteNav.astro';import Footer from '../components/Footer.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Footer from '../components/Footer.astro';
 ---
-<SiteLayout title="404 — Lachezar Dimchov"><SiteNav/><main id="main" class="wrap section"><h1 style="font-size:var(--fs-hero)">404</h1><p style="margin-block:32px">This page has moved beyond the margin.</p><a class="button" href="/">Back home</a></main><Footer/></SiteLayout>
+<SiteLayout title="404 — Lachezar Dimchov">
+  <SiteNav />
+  <main id="main" class="nf wrap">
+    <p class="label">[404] <span class="kanji">迷子</span></p>
+    <h1 class="h-wide" data-reveal><span class="mask"><span>This page</span></span><span class="mask"><span>wandered off.</span></span></h1>
+    <p class="label muted">/* 迷子 (maigo) means a lost child. It happens. */</p>
+    <div class="actions-row">
+      <a class="btn-line" href="/">Back home</a>
+      <a class="btn-line no-arrow" href="/lab/">Visit the Lab</a>
+    </div>
+  </main>
+  <Footer />
+</SiteLayout>
+<style>
+  .nf { display: grid; gap: 22px; justify-items: start; padding-block: clamp(60px, 10vw, 140px); }
+  .nf .label { margin: 0; }
+  h1 { font-size: clamp(48px, 9vw, 140px); line-height: 0.92; }
+  .muted { color: var(--ink-muted); text-transform: none; }
+  .actions-row { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

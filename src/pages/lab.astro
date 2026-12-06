@@ -1,0 +1,358 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Footer from '../components/Footer.astro';
+import { experiments, projectMedia } from '../data/showcase';
+import { contact } from '../data/site';
+
+/* The nine star points (hoshi) of a 19×19 go board, as line indexes 0–18. Tengen, the centre, comes first. */
+const hoshi = [[9, 9], [3, 3], [15, 3], [3, 15], [15, 15], [9, 3], [3, 9], [15, 9], [9, 15]];
+const repoFor: Record<string, string> = {
+  kiwi: 'https://github.com/Sinyedu/Hackathon',
+  dockproof: 'https://github.com/Sinyedu/Hackathon',
+  qwaiter: 'https://github.com/Sinyedu/Spisnem',
+};
+const demoPoster: Record<string, string> = {
+  type: '/media/type-poster.webp',
+  hanko: '/media/hanko-poster.webp',
+  tax: '/media/tax-helper-poster.webp',
+};
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const items = [
+  ...projects.map((p) => ({
+    slug: p.data.slug,
+    title: p.data.title,
+    kind: 'Case study',
+    year: '',
+    tools: p.data.stack.join(', '),
+    summary: p.data.summary,
+    poster: projectMedia[p.data.slug]?.poster ?? '',
+    video: projectMedia[p.data.slug]?.video ?? '',
+    href: `/work/${p.data.slug}/`,
+    cta: 'Open case study',
+    sheet: false,
+  })),
+  ...experiments.map((e) => ({
+    slug: e.slug,
+    title: e.title,
+    kind: 'Experiment',
+    year: e.year ?? '',
+    tools: e.tools,
+    summary: e.summary,
+    poster: e.media?.poster ?? (e.demo ? demoPoster[e.demo] : ''),
+    video: e.media?.video ?? '',
+    href: e.demo ? '/#experiments' : repoFor[e.slug] ?? contact.github,
+    cta: e.demo ? 'Try it on the homepage' : 'View code',
+    sheet: true,
+  })),
+].slice(0, 9);
+const pct = (i: number) => `${(i / 18) * 100}%`;
+---
+<SiteLayout title="Lab — Lachezar Dimchov" description="Case studies and experiments, laid out on a go board." tone="dark">
+  <SiteNav tone="dark" />
+  <main id="main" class="lab" data-band>
+    <div class="board-wrap">
+      <header class="lab-head">
+        <p class="label"><span data-scramble>[Lab]</span> <span class="kanji">実験</span></p>
+        <h1 class="h-wide" data-reveal><span class="mask"><span>Things</span></span><span class="mask"><span>I built to</span></span><span class="mask"><span>find out.</span></span></h1>
+        <p class="label muted">/* {items.length} pieces on the board. Hover one to preview it. */</p>
+      </header>
+      <div class="side">
+        <p class="label muted">/* Or place a stone on any empty point. */</p>
+        <p class="label game"><span data-move>Black to play</span></p>
+        <button type="button" class="clear label" data-clear>Clear the board</button>
+        <ul class="legend label">
+          <li><span class="sw case"></span>Case study</li>
+          <li><span class="sw exp"></span>Experiment</li>
+        </ul>
+      </div>
+      <span class="rail l" aria-hidden="true"></span><span class="rail r" aria-hidden="true"></span>
+      <div class="board" data-board>
+        <canvas class="goban" data-goban aria-hidden="true" data-cursor="Place a stone"></canvas>
+        {items.map((it, i) => (
+          <a
+            class="piece"
+            id={it.slug}
+            href={it.sheet ? `#${it.slug}` : it.href}
+            style={`--x:${pct(hoshi[i][0])};--y:${pct(hoshi[i][1])};--i:${i}`}
+            data-piece
+            data-sheet={it.sheet ? '' : undefined}
+            data-title={it.title}
+            data-kind={it.kind}
+            data-num={String(i + 1).padStart(2, '0')}
+            data-year={it.year}
+            data-tools={it.tools}
+            data-summary={it.summary}
+            data-poster={it.poster}
+            data-video={it.video}
+            data-href={it.href}
+            data-cta={it.cta}
+          >
+            {it.poster && (
+              <span class="pv" aria-hidden="true">
+                <img src={it.poster.replace('-poster', '-panel')} alt="" loading="lazy" width="480" height="300" />
+                <span class="pv-cta">{it.sheet ? 'View experiment' : 'Open case study'} ▸</span>
+              </span>
+            )}
+            <span class="top"><span class="num">{String(i + 1).padStart(2, '0')}</span><span class="yr">{it.year || (it.kind === 'Case study' ? 'Case' : 'Lab')}</span></span>
+            <span class="tt">{it.title}</span>
+          </a>
+        ))}
+      </div>
+      <span class="corner label c-tl" aria-hidden="true">碁盤 · 19 × 19</span>
+      <span class="corner label c-br" aria-hidden="true">天元 = 01</span>
+    </div>
+  </main>
+
+  <dialog class="sheet" data-sheet-dialog aria-labelledby="sheet-title">
+    <div class="sheet-media">
+      <video data-sheet-video muted loop playsinline preload="none"></video>
+      <img data-sheet-img alt="" />
+    </div>
+    <div class="sheet-copy">
+      <div class="sheet-top label"><span data-sheet-meta></span><button type="button" class="x" data-sheet-close aria-label="Close">[x]</button></div>
+      <h2 class="h-wide" id="sheet-title" data-sheet-title></h2>
+      <dl><dt class="label">Tools</dt><dd data-sheet-tools></dd></dl>
+      <p data-sheet-summary></p>
+      <div class="sheet-actions"><a class="btn-line" data-sheet-link href="#">View</a><button class="btn-line no-arrow" type="button" data-sheet-close>Back to the board</button></div>
+    </div>
+  </dialog>
+  <Footer />
+</SiteLayout>
+
+<script>
+  import { onPage, motion, sizeCanvas, afterTransition, sound } from '../scripts/lib/core';
+
+  onPage(() => {
+    const board = document.querySelector<HTMLElement>('[data-board]');
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-goban]');
+    if (!board || !canvas) return;
+    const pieces = Array.from(board.querySelectorAll<HTMLAnchorElement>('[data-piece]'));
+    const moveEl = document.querySelector<HTMLElement>('[data-move]');
+    const N = 19;
+    let size = 0, ctx: CanvasRenderingContext2D;
+    let ghost: [number, number] | null = null;
+    const stones: { x: number; y: number; black: boolean; t: number }[] = [];
+    const taken = new Set(pieces.map((p) => {
+      const x = Math.round((parseFloat(p.style.getPropertyValue('--x')) / 100) * 18);
+      const y = Math.round((parseFloat(p.style.getPropertyValue('--y')) / 100) * 18);
+      return `${x},${y}`;
+    }));
+    let raf = 0;
+    const pad = () => size / (N - 1) / 2;
+
+    const draw = (now = performance.now()) => {
+      raf = 0;
+      const step = (size - pad() * 2) / (N - 1);
+      const o = pad();
+      ctx.clearRect(0, 0, size, size);
+      ctx.strokeStyle = 'rgba(236,234,228,0.13)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < N; i++) {
+        const p = Math.round(o + i * step) + 0.5;
+        ctx.beginPath(); ctx.moveTo(o, p); ctx.lineTo(size - o, p); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p, o); ctx.lineTo(p, size - o); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(236,234,228,0.32)';
+      ctx.strokeRect(o + 0.5, o + 0.5, size - o * 2, size - o * 2);
+      ctx.fillStyle = 'rgba(236,234,228,0.45)';
+      [3, 9, 15].forEach((a) => [3, 9, 15].forEach((b) => { ctx.beginPath(); ctx.arc(o + a * step, o + b * step, 2.4, 0, Math.PI * 2); ctx.fill(); }));
+      let animating = false;
+      const r = step * 0.46;
+      stones.forEach((s) => {
+        const k = motion.off ? 1 : Math.min(1, (now - s.t) / 240);
+        if (k < 1) animating = true;
+        const scale = 1 + (1 - k) * (1 - k) * 0.5;
+        const cx = o + s.x * step, cy = o + s.y * step;
+        ctx.globalAlpha = 0.25 + k * 0.75;
+        ctx.beginPath(); ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+        const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r * scale);
+        if (s.black) { g.addColorStop(0, '#4a463e'); g.addColorStop(1, '#0a0907'); }
+        else { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfcbc1'); }
+        ctx.fillStyle = g; ctx.fill();
+        if (s.black) { ctx.strokeStyle = 'rgba(236,234,228,0.28)'; ctx.stroke(); }
+      });
+      ctx.globalAlpha = 1;
+      if (ghost) {
+        ctx.beginPath(); ctx.arc(o + ghost[0] * step, o + ghost[1] * step, r, 0, Math.PI * 2);
+        ctx.strokeStyle = stones.length % 2 === 0 ? 'rgba(236,234,228,0.5)' : 'rgba(236,234,228,0.9)';
+        ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (animating) raf = requestAnimationFrame(draw);
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const resize = () => { size = board.clientWidth; ctx = sizeCanvas(canvas, size, size); draw(); };
+    const pointAt = (e: PointerEvent): [number, number] | null => {
+      const b = canvas.getBoundingClientRect();
+      const step = (size - pad() * 2) / (N - 1);
+      const gx = (e.clientX - b.left - pad()) / step, gy = (e.clientY - b.top - pad()) / step;
+      const x = Math.round(gx), y = Math.round(gy);
+      if (x < 0 || y < 0 || x >= N || y >= N || Math.hypot(gx - x, gy - y) > 0.45) return null;
+      if (taken.has(`${x},${y}`) || stones.some((s) => s.x === x && s.y === y)) return null;
+      return [x, y];
+    };
+    const label = () => {
+      if (moveEl) moveEl.textContent = stones.length ? `Move ${stones.length} · ${stones.length % 2 ? 'White' : 'Black'} to play` : 'Black to play';
+    };
+    const onMove = (e: PointerEvent) => { const p = pointAt(e); if (String(p) !== String(ghost)) { ghost = p; queue(); } };
+    const onLeave = () => { ghost = null; queue(); };
+    const onDown = (e: PointerEvent) => {
+      const p = pointAt(e);
+      if (!p) return;
+      stones.push({ x: p[0], y: p[1], black: stones.length % 2 === 0, t: performance.now() });
+      if (stones.length > 120) stones.shift();
+      ghost = null; sound.play('stone'); label(); queue();
+    };
+    const onClear = () => { stones.length = 0; label(); queue(); };
+    resize();
+    addEventListener('resize', resize);
+    canvas.addEventListener('pointermove', onMove);
+    canvas.addEventListener('pointerleave', onLeave);
+    canvas.addEventListener('pointerdown', onDown);
+    const clearBtn = document.querySelector('[data-clear]');
+    clearBtn?.addEventListener('click', onClear);
+
+    /* Pieces drop onto the board like stones once the page transition lifts. */
+    afterTransition(() => board.classList.add('is-in'));
+
+    /* Experiment sheet */
+    const dlg = document.querySelector<HTMLDialogElement>('[data-sheet-dialog]')!;
+    const q = <T extends Element>(s: string) => dlg.querySelector<T>(s)!;
+    const video = q<HTMLVideoElement>('[data-sheet-video]');
+    const img = q<HTMLImageElement>('[data-sheet-img]');
+    const openSheet = (p: HTMLElement) => {
+      const d = p.dataset;
+      q('[data-sheet-meta]').textContent = `${d.kind} ${d.num}${d.year ? ` · ${d.year}` : ''}`;
+      q('[data-sheet-title]').textContent = d.title || '';
+      q('[data-sheet-tools]').textContent = d.tools || '';
+      q('[data-sheet-summary]').textContent = d.summary || '';
+      const link = q<HTMLAnchorElement>('[data-sheet-link]');
+      link.href = d.href || '#';
+      link.textContent = d.cta || 'View';
+      const external = /^https?:/.test(d.href || '');
+      link.target = external ? '_blank' : '';
+      link.rel = external ? 'noopener' : '';
+      img.src = d.poster || '';
+      img.hidden = !d.poster;
+      if (d.video) { video.src = d.video; video.poster = d.poster || ''; video.hidden = false; img.hidden = true; if (!motion.off) void video.play().catch(() => {}); }
+      else { video.removeAttribute('src'); video.hidden = true; }
+      dlg.showModal();
+      if (!motion.off) dlg.animate([{ opacity: 0, transform: 'translateY(18px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.7,.1,1)' });
+      history.replaceState(history.state, '', `#${p.id}`);
+    };
+    const closeSheet = () => { video.pause(); dlg.close(); history.replaceState(history.state, '', location.pathname); };
+    const onBoardClick = (e: MouseEvent) => {
+      const p = (e.target as Element).closest<HTMLElement>('[data-piece][data-sheet]');
+      if (!p) return;
+      e.preventDefault();
+      sound.play('click');
+      openSheet(p);
+    };
+    const onSheetClick = (e: MouseEvent) => { if ((e.target as Element).closest('[data-sheet-close]') || e.target === dlg) closeSheet(); };
+    const onCancel = (e: Event) => { e.preventDefault(); closeSheet(); };
+    board.addEventListener('click', onBoardClick);
+    dlg.addEventListener('click', onSheetClick);
+    dlg.addEventListener('cancel', onCancel);
+    const fromHash = pieces.find((p) => p.id === decodeURIComponent(location.hash.slice(1)) && p.hasAttribute('data-sheet'));
+    if (fromHash) afterTransition(() => setTimeout(() => openSheet(fromHash), 500));
+
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener('resize', resize);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
+      canvas.removeEventListener('pointerdown', onDown);
+      clearBtn?.removeEventListener('click', onClear);
+      board.removeEventListener('click', onBoardClick);
+      dlg.removeEventListener('click', onSheetClick);
+      dlg.removeEventListener('cancel', onCancel);
+      if (dlg.open) dlg.close();
+    };
+  });
+</script>
+
+<style>
+  .lab { position: relative; z-index: 1; padding-bottom: clamp(60px, 8vw, 120px); background: radial-gradient(120% 80% at 50% 40%, #24211b 0%, var(--ink) 60%, #0d0c09 100%); color: var(--paper); overflow: hidden; }
+  .board-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 3vw, 48px); min-height: calc(100svh - 96px); padding: 8px clamp(16px, 3vw, 40px) 24px; }
+  .lab-head { grid-column: 1; grid-row: 1; position: relative; z-index: 3; display: grid; gap: 16px; align-self: start; padding-top: 4vh; }
+  .lab-head h1 { font-size: clamp(26px, 2.3vw, 40px); }
+  .side { grid-column: 3; grid-row: 1; position: relative; z-index: 3; display: grid; gap: 12px; justify-items: end; text-align: right; align-self: end; padding-bottom: 4vh; }
+  .muted { color: var(--on-band-muted); margin: 0; max-width: 30ch; }
+  .game { margin: 0; }
+  .clear { padding: 10px 12px; border: 1px solid currentColor; background: none; color: var(--paper); cursor: pointer; }
+  .clear:hover { background: var(--seal); border-color: var(--seal); }
+  .legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; color: var(--on-band-muted); font-size: 10px; }
+  .legend li { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  .sw { width: 10px; height: 10px; border: 1px solid #3d3930; border-bottom: 2px solid var(--paper); background: #2e2a23; }
+  .sw.exp { border-bottom-color: var(--seal-on-dark); }
+  .board { grid-column: 2; grid-row: 1; position: relative; width: min(calc(100vw - 32px), max(320px, calc(100svh - 128px)), 860px); aspect-ratio: 1; }
+  .piece[data-sheet] { border-bottom-color: var(--seal-on-dark); }
+  .goban { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; }
+  .rail { position: absolute; top: 12%; bottom: 12%; width: 1px; background: rgb(236 234 228 / 0.08); }
+  .rail::after { content: ''; position: absolute; top: 50%; width: clamp(60px, 9vw, 150px); height: clamp(120px, 18vw, 300px); transform: translateY(-50%); border: 1px solid rgb(236 234 228 / 0.08); }
+  .rail.l { left: clamp(16px, 4vw, 56px); }
+  .rail.l::after { left: 0; border-left: 0; border-radius: 0 999px 999px 0; }
+  .rail.r { right: clamp(16px, 4vw, 56px); }
+  .rail.r::after { right: 0; border-right: 0; border-radius: 999px 0 0 999px; }
+  .corner { position: absolute; color: var(--on-band-muted); font-size: 10px; }
+  .corner.c-tl { left: clamp(16px, 3vw, 40px); top: 0; }
+  .corner.c-br { right: clamp(16px, 3vw, 40px); bottom: 0; }
+
+  .piece {
+    position: absolute; left: var(--x); top: var(--y); z-index: 2; width: clamp(96px, 19%, 176px); padding: 9px 11px 10px;
+    display: grid; gap: 8px; text-decoration: none; color: var(--paper);
+    background: linear-gradient(180deg, #2e2a23, #1b1915); border: 1px solid #3d3930; border-bottom: 2px solid var(--paper);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+    transform: translate(-50%, -50%);
+    transition: background 0.25s var(--ease), transform 0.35s var(--ease), border-color 0.25s, opacity 0.5s var(--ease);
+  }
+  .board:not(.is-in) .piece { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+  .board.is-in .piece { transition-delay: calc(var(--i) * 55ms), calc(var(--i) * 55ms), 0s, calc(var(--i) * 55ms); }
+  .board.is-in .piece:hover { transition-delay: 0s; }
+  .piece:hover, .piece:focus-visible { z-index: 4; background: var(--seal); border-color: var(--seal-on-dark); transform: translate(-50%, -50%) scale(1.1); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .num { font: 700 clamp(15px, 1.5vw, 20px)/1 var(--font-mono); }
+  .yr { font: 500 10px/1 var(--font-mono); color: var(--on-band-muted); text-transform: uppercase; }
+  .piece:hover .yr { color: var(--paper); }
+  .tt { font: 600 10px/1.25 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pv { position: absolute; left: 50%; bottom: calc(100% + 10px); width: 168px; display: grid; gap: 6px; transform: translateX(-50%) translateY(10px) scale(0.7); transform-origin: 50% 100%; opacity: 0; pointer-events: none; transition: transform 0.35s var(--ease), opacity 0.25s; }
+  .pv img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 2px solid var(--paper); background: var(--paper); }
+  .pv-cta { font: 500 9px/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; text-align: center; color: var(--paper); }
+  .piece:hover .pv, .piece:focus-visible .pv { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+  .sheet { width: min(980px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 1px solid #3d3930; background: #15130f; color: var(--paper); display: none; grid-template-columns: 1.25fr 1fr; overflow: auto; }
+  .sheet[open] { display: grid; }
+  .sheet::backdrop { background: rgb(13 12 9 / 0.72); }
+  .sheet-media { background: #0d0c09; display: grid; align-content: center; }
+  .sheet-media video, .sheet-media img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .sheet-media [hidden] { display: none; }
+  .sheet-copy { display: grid; align-content: start; gap: 18px; padding: 18px 24px 26px; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; color: var(--on-band-muted); }
+  .x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--paper); font: inherit; cursor: pointer; }
+  .sheet h2 { font-size: clamp(26px, 3vw, 40px); }
+  .sheet dl { margin: 0; display: grid; gap: 4px; }
+  .sheet dt { color: var(--on-band-muted); font-size: 10px; }
+  .sheet dd { margin: 0; font-size: 14px; }
+  .sheet p { margin: 0; font-size: 15px; line-height: 1.6; color: #d6d2c8; }
+  .sheet-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+  @media (max-width: 1180px) {
+    .board-wrap { grid-template-columns: 1fr 1fr; min-height: 0; }
+    .lab-head { grid-column: 1; grid-row: 1; padding-top: 0; }
+    .side { grid-column: 2; grid-row: 1; }
+    .board { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  }
+  @media (max-width: 760px) {
+    .board-wrap { grid-template-columns: 1fr; }
+    .side { grid-column: 1; grid-row: 3; justify-items: start; text-align: left; }
+    .legend li { justify-content: flex-start; }
+    .piece { width: 92px; padding: 7px 8px 8px; gap: 5px; }
+    .yr { display: none; }
+    .tt { font-size: 9px; }
+    .pv { display: none; }
+    .sheet { grid-template-columns: 1fr; }
+    .corner { display: none; }
+  }
+</style>

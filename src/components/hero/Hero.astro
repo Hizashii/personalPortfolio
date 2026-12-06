@@ -4,7 +4,7 @@ import { temariItems } from '../../data/showcase';
 <section class="hero wrap" aria-label="Introduction">
   <div class="tl label">
     <p class="role-line">[<span class="role" data-role>full-stack developer</span><span class="sweep" aria-hidden="true"></span>]</p>
-    <p class="muted-line">/* welcome · <span class="kanji">ようこそ</span> */</p>
+    <p class="muted-line">/* <span class="walk" data-walk>welcome to my website</span> · <span class="kanji">ようこそ</span> */</p>
   </div>
   <p class="tr label">frontend + backend + ops = <span class="muted">one_system</span>;</p>
 
@@ -31,7 +31,7 @@ import { temariItems } from '../../data/showcase';
 </section>
 
 <script>
-  import { onPage, scramble } from '../../scripts/lib/core';
+  import { onPage, scramble, motion } from '../../scripts/lib/core';
   import { mountTemari } from '../../scripts/temari';
   import { temariItems } from '../../data/showcase';
 
@@ -55,11 +55,28 @@ import { temariItems } from '../../data/showcase';
         }
       },
       onOpen: (item) => {
-        window.location.href = item.href;
+        if (item.href === '#contact-form') window.dispatchEvent(new Event('open-contact'));
+        else window.location.href = item.href;
       },
       onInteract: () => hint?.classList.add('is-gone'),
     });
-    return () => { cancel(); destroy(); };
+    /* A highlight block walks through the welcome line, like a slow cursor. */
+    const walk = document.querySelector<HTMLElement>('[data-walk]');
+    let timer = 0;
+    if (walk) {
+      const text = walk.textContent || '';
+      walk.setAttribute('aria-label', text);
+      walk.innerHTML = Array.from(text).map((c) => `<span aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+      const chars = Array.from(walk.children) as HTMLElement[];
+      let i = 0;
+      const step = () => {
+        chars.forEach((c, k) => c.classList.toggle('on', k === i));
+        if (!motion.off) i = (i + 1) % (chars.length + 6);
+      };
+      step();
+      timer = window.setInterval(step, 260);
+    }
+    return () => { cancel(); destroy(); clearInterval(timer); };
   });
 </script>
 
@@ -77,6 +94,8 @@ import { temariItems } from '../../data/showcase';
   .tl p { margin: 0; }
   .muted-line { margin-top: 18px !important; color: var(--ink-muted); }
   .muted-line .kanji { letter-spacing: 0; }
+  .walk :global(span) { display: inline-block; }
+  .walk :global(span.on) { background: var(--seal); color: var(--paper); }
   .role-line { position: relative; display: inline-block; }
   .role { position: relative; }
   .sweep { position: absolute; top: -2px; bottom: -2px; left: 8px; width: 0; background: var(--seal); opacity: 0.22; pointer-events: none; }

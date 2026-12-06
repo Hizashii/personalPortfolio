@@ -1,4 +1,4 @@
-import { onPage, motion, finePointer, cssVar, sizeCanvas, scramble, watchVisibility } from './lib/core';
+import { onPage, motion, finePointer, cssVar, sizeCanvas, scramble, watchVisibility, afterTransition, sound } from './lib/core';
 import { shapes, drawShape } from './lib/wire';
 
 /* ------------------------------------------------------------------ */
@@ -12,35 +12,80 @@ function displayPanel() {
     off = system.matches || localStorage.getItem('portfolio-motion') === 'off';
     root.classList.toggle('readable-mode', localStorage.getItem('portfolio-readable') === 'on');
   } catch {}
+  const panel = document.querySelector<HTMLElement>('[data-a11y]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-a11y-toggle]');
   const motionBtn = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
   const readBtn = document.querySelector<HTMLButtonElement>('[data-readable-toggle]');
+  const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+  const note = document.querySelector<HTMLElement>('[data-motion-note]');
+  const setText = (sel: string, v: string) => { const el = document.querySelector(sel); if (el) el.textContent = v; };
   const render = () => {
     root.classList.toggle('motion-off', off);
     motionBtn?.setAttribute('aria-pressed', String(off));
-    const ml = document.querySelector('[data-motion-label]');
-    if (ml) ml.textContent = off ? 'Off' : 'On';
+    setText('[data-motion-label]', off ? 'Off' : 'On');
     const readable = root.classList.contains('readable-mode');
     readBtn?.setAttribute('aria-pressed', String(readable));
-    const rl = document.querySelector('[data-readable-label]');
-    if (rl) rl.textContent = readable ? 'On' : 'Off';
+    setText('[data-readable-label]', readable ? 'On' : 'Off');
+    soundBtn?.setAttribute('aria-pressed', String(sound.on));
+    setText('[data-sound-label]', sound.on ? 'On' : 'Off');
+  };
+  /* Show the option's label for a moment after it changes, like a toast. */
+  const flash = (btn: HTMLElement | null) => {
+    if (!btn) return;
+    btn.classList.add('flash');
+    setTimeout(() => btn.classList.remove('flash'), 1400);
+    if (note) note.textContent = btn.querySelector('.tip')?.textContent ?? '';
   };
   render();
+  const setOpen = (v: boolean) => {
+    panel?.classList.toggle('open', v);
+    toggle?.setAttribute('aria-expanded', String(v));
+  };
+  const onToggle = () => setOpen(!panel?.classList.contains('open'));
   const onMotion = () => {
     off = system.matches ? true : !off;
     try { localStorage.setItem('portfolio-motion', off ? 'off' : 'on'); } catch {}
-    render();
+    render(); flash(motionBtn);
   };
   const onRead = () => {
     root.classList.toggle('readable-mode');
     try { localStorage.setItem('portfolio-readable', root.classList.contains('readable-mode') ? 'on' : 'off'); } catch {}
-    render();
+    render(); flash(readBtn);
   };
+  const onSound = () => { sound.on = !sound.on; render(); flash(soundBtn); sound.play('click'); };
+  const onDoc = (e: Event) => { if (panel && !panel.contains(e.target as Node)) setOpen(false); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+  toggle?.addEventListener('click', onToggle);
   motionBtn?.addEventListener('click', onMotion);
   readBtn?.addEventListener('click', onRead);
+  soundBtn?.addEventListener('click', onSound);
+  document.addEventListener('pointerdown', onDoc);
+  document.addEventListener('keydown', onKey);
   return () => {
+    toggle?.removeEventListener('click', onToggle);
     motionBtn?.removeEventListener('click', onMotion);
     readBtn?.removeEventListener('click', onRead);
+    soundBtn?.removeEventListener('click', onSound);
+    document.removeEventListener('pointerdown', onDoc);
+    document.removeEventListener('keydown', onKey);
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* UI sound: soft ticks on interactive elements when Sound is on       */
+/* ------------------------------------------------------------------ */
+function uiSound() {
+  let last: Element | null = null;
+  const over = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const t = (e.target as Element).closest('a, button, summary, [data-cursor]');
+    if (t && t !== last) sound.play('tick');
+    last = t;
+  };
+  const down = (e: PointerEvent) => { if ((e.target as Element).closest('a, button, summary')) sound.play('click'); };
+  document.addEventListener('pointerover', over);
+  document.addEventListener('pointerdown', down);
+  return () => { document.removeEventListener('pointerover', over); document.removeEventListener('pointerdown', down); };
 }
 
 /* ------------------------------------------------------------------ */
@@ -157,7 +202,7 @@ function reveals() {
       }),
     { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
   );
-  items.forEach((el) => io.observe(el));
+  afterTransition(() => items.forEach((el) => io.observe(el)));
   // Labels scramble into place the first time they are seen.
   const labels = Array.from(document.querySelectorAll<HTMLElement>('[data-scramble]'));
   const lio = new IntersectionObserver(
@@ -170,10 +215,8 @@ function reveals() {
       }),
     { threshold: 0.6 },
   );
-  labels.forEach((el) => {
-    el.dataset.scramble ||= el.textContent || '';
-    lio.observe(el);
-  });
+  labels.forEach((el) => { el.dataset.scramble ||= el.textContent || ''; });
+  afterTransition(() => labels.forEach((el) => lio.observe(el)));
   return () => { io.disconnect(); lio.disconnect(); };
 }
 
@@ -221,6 +264,6 @@ function menuSheet() {
 }
 
 onPage(() => {
-  const cleanups = [displayPanel(), dotGrid(), cursorLabel(), scrollPill(), reveals(), sectionIcons(), menuSheet()];
+  const cleanups = [displayPanel(), uiSound(), dotGrid(), cursorLabel(), scrollPill(), reveals(), sectionIcons(), menuSheet()];
   return () => cleanups.forEach((c) => c && c());
 });

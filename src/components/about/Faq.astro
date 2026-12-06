@@ -1,0 +1,70 @@
+---
+import { faq } from '../../data/about';
+---
+<section class="faq wrap" id="faq" aria-labelledby="faq-title">
+  <header>
+    <span class="icon-frame" aria-hidden="true"><canvas data-icon="envelope"></canvas><span class="tl"></span><span class="br"></span></span>
+    <p class="label"><span data-scramble>[FAQ]</span> <span class="kanji">質問</span></p>
+    <h2 class="h-wide" id="faq-title" data-reveal><span class="mask"><span>Frequently asked</span></span><span class="mask"><span>questions</span></span></h2>
+    <p class="label sub">/* The things people usually ask before we start. */</p>
+  </header>
+  <ol class="list" data-faq>
+    {faq.map((f, i) => (
+      <li class="item">
+        <h3>
+          <button type="button" aria-expanded="false" aria-controls={`faq-${i}`} id={`faq-q-${i}`} data-faq-q>
+            <span class="n label">{i + 1}.</span>
+            <span class="q">{f.q}</span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+        </h3>
+        <div class="a" id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+          <div><p>{f.a}</p></div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <button class="btn-line ask" type="button" data-contact-open>Ask something else</button>
+</section>
+
+<script>
+  import { onPage } from '../../scripts/lib/core';
+  onPage(() => {
+    const list = document.querySelector<HTMLElement>('[data-faq]');
+    if (!list) return;
+    const onClick = (e: MouseEvent) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>('[data-faq-q]');
+      if (!btn) return;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.closest('.item')?.classList.toggle('open', open);
+    };
+    list.addEventListener('click', onClick);
+    return () => list.removeEventListener('click', onClick);
+  });
+</script>
+
+<style>
+  .faq { display: grid; justify-items: center; gap: clamp(36px, 4vw, 56px); padding-block: clamp(90px, 10vw, 150px); }
+  header { display: grid; justify-items: center; gap: 14px; text-align: center; }
+  header .label { margin: 0; }
+  h2 { font-size: clamp(34px, 4.6vw, 70px); }
+  h2 :global(.mask > span) { text-align: center; }
+  .sub { color: var(--ink-muted); }
+  .list { list-style: none; margin: 0; padding: 0; width: min(100%, 860px); }
+  .item { border-bottom: 1px solid var(--hairline); }
+  h3 { margin: 0; font: inherit; letter-spacing: 0; }
+  button[data-faq-q] { display: grid; grid-template-columns: 34px 1fr 24px; align-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 14px 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .q { font: 600 14px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.02em; transition: color var(--t-fast), transform 0.3s var(--ease); }
+  button[data-faq-q]:hover .q { color: var(--seal); transform: translateX(4px); }
+  .plus { position: relative; width: 16px; height: 16px; justify-self: end; }
+  .plus::before, .plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 1px; background: currentColor; transform: translate(-50%, -50%); transition: transform 0.35s var(--ease); }
+  .plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .open .plus::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .open .plus::before { transform: translate(-50%, -50%) rotate(180deg); }
+  .a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--ease); }
+  .a > div { overflow: hidden; }
+  .open .a { grid-template-rows: 1fr; }
+  .a p { margin: 0; padding: 0 40px 22px 42px; font-size: 15px; line-height: 1.65; max-width: 70ch; }
+  .item:not(.open) .a { visibility: hidden; transition: grid-template-rows 0.45s var(--ease), visibility 0s 0.45s; }
+</style>

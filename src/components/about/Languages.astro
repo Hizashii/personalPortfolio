@@ -1,0 +1,67 @@
+---
+import { languages, languagesOutro } from '../../data/about';
+const split = (s: string) => Array.from(s);
+const plain = languages.map((l) => `${l.name}: ${l.level}${l.note}`).join(' ') + ' ' + languagesOutro;
+---
+<section class="langs wrap" aria-labelledby="langs-title">
+  <span class="icon-frame" aria-hidden="true"><canvas data-icon="globe"></canvas><span class="tl"></span><span class="br"></span></span>
+  <p class="label" id="langs-title"><span data-scramble>[Languages]</span> <span class="kanji">言語</span></p>
+  <p class="sr-only">{plain}</p>
+  <div class="typed" data-typed aria-hidden="true">
+    <p>
+      {languages.map((l) => (
+        <span class="lang-line">
+          {split(`${l.name}: `).map((c) => <span class="c">{c}</span>)}
+          <span class="lvl">{split(l.level).map((c) => <span class="c">{c}</span>)}</span>
+          {split(l.note).map((c) => <span class="c">{c}</span>)}
+        </span>
+      ))}
+    </p>
+    <p class="outro">{split(languagesOutro).map((c) => <span class="c">{c}</span>)}<span class="caret"></span></p>
+  </div>
+</section>
+
+<script>
+  import { onPage, motion, afterTransition } from '../../scripts/lib/core';
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-typed]');
+    if (!root) return;
+    const chars = Array.from(root.querySelectorAll<HTMLElement>('.c'));
+    const caret = root.querySelector<HTMLElement>('.caret')!;
+    let raf = 0;
+    const showAll = () => { root.classList.add('done'); chars.forEach((c) => c.classList.add('on')); };
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (motion.off) return showAll();
+      let n = 0, last = 0;
+      const tick = (now: number) => {
+        if (now - last > 14) {
+          last = now;
+          for (let k = 0; k < 2 && n < chars.length; k++, n++) chars[n].classList.add('on');
+          chars[n - 1]?.after(caret);
+        }
+        if (n < chars.length) raf = requestAnimationFrame(tick);
+        else { root.querySelector('.outro')!.appendChild(caret); root.classList.add('done'); }
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.35 });
+    afterTransition(() => io.observe(root));
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  });
+</script>
+
+<style>
+  .langs { display: grid; gap: 18px; justify-items: start; padding-block: clamp(80px, 9vw, 140px); }
+  .label { margin: 0; }
+  .typed { max-width: 62ch; font: 600 clamp(17px, 1.75vw, 26px)/1.35 var(--font-mono); text-transform: uppercase; letter-spacing: -0.01em; }
+  .typed p { margin: 0; max-width: none; }
+  .lang-line { display: block; }
+  .outro { margin-top: 1.1em !important; }
+  .lvl { color: var(--seal); }
+  .c { opacity: 0; }
+  .c.on { opacity: 1; }
+  .caret { display: inline-block; width: 0.55em; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--seal); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  :global(.motion-off) .c { opacity: 1; }
+</style>

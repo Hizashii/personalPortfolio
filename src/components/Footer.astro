@@ -18,9 +18,10 @@ const lines = ["Let's build something", 'that works.'];
     </div>
     <div class="right">
       <nav class="label nav" aria-label="Footer">
-        <a href="/#work">Work</a><a href="/#experiments">Experiments</a><a href="/#about">About</a><a href={contact.cv}>CV</a>
+        <a href="/#work">Work</a><a href="/lab/">Lab</a><a href="/about/">About</a><a href="/extra/">Extra</a><a href={contact.cv}>CV</a>
       </nav>
       <p class="small">Write me an email and tell me what you have in mind. If you just want to see what I'm building, I'm on these too.</p>
+      <button class="btn-line form-btn" type="button" data-contact-open>Open the contact form</button>
       <p class="mail"><a href={`mailto:${contact.email}`}>{contact.email}</a>
         <button class="btn-line no-arrow copy" type="button" data-copy-email={contact.email}>Copy</button></p>
       <span class="label feedback" data-copy-feedback role="status"></span>
@@ -130,6 +131,7 @@ const lines = ["Let's build something", 'that works.'];
   .small { margin: 0; max-width: 46ch; font-size: 13px; line-height: 1.55; }
   .mail { margin: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
   .mail a { font: 600 clamp(17px, 1.6vw, 22px)/1.2 var(--font-sans); text-underline-offset: 5px; }
+  .form-btn { margin-block: 4px 6px; }
   .copy { min-height: 32px; padding: 0 12px; font-size: 10px; }
   .feedback { min-height: 1em; color: var(--ink-muted); font-size: 11px; }
   .social { display: flex; gap: 12px; margin: 0; }

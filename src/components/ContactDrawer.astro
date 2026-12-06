@@ -1,0 +1,148 @@
+---
+import { contact } from '../data/site';
+---
+<dialog class="drawer" data-drawer aria-labelledby="drawer-title">
+  <span class="edge" aria-hidden="true"></span>
+  <div class="panel">
+    <div class="top label">
+      <span>Contact · <span class="kanji">連絡</span></span>
+      <button type="button" class="x" data-drawer-close aria-label="Close contact form">[x]</button>
+    </div>
+    <h2 class="h-wide" id="drawer-title"><span class="ln">Let's talk about</span> <span class="ln">your next project</span></h2>
+    <form class="form" data-drawer-form novalidate>
+      <label class="field ln"><span class="sr-only">Name</span>
+        <input name="name" autocomplete="name" required placeholder=">> Name (person, company or organisation)" />
+      </label>
+      <label class="field ln"><span class="sr-only">Email</span>
+        <input name="email" type="email" autocomplete="email" required placeholder=">> Email" />
+      </label>
+      <label class="field ln"><span class="sr-only">Message</span>
+        <textarea name="message" rows="6" required placeholder=">> Message"></textarea>
+      </label>
+      <div class="send ln">
+        <button class="btn-line" type="submit">Send</button>
+        <p class="hint">Opens your email app with the message filled in.</p>
+      </div>
+      <p class="status" data-drawer-status role="status"></p>
+    </form>
+    <div class="bottom ln">
+      <p class="label">If it's easier, write to me directly.</p>
+      <div class="row">
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <span class="icons">
+          <a href={contact.linkedin} aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3.3 6.5H5.2V18h2.1V9.5ZM6.3 5.8a1.2 1.2 0 1 0 0 2.5 1.2 1.2 0 0 0 0-2.5ZM18.8 13c0-2.4-1.3-3.6-3.1-3.6-1.4 0-2.1.8-2.4 1.3V9.5h-2.1V18h2.1v-4.4c0-1.1.4-2 1.6-2s1.8.9 1.8 2.1V18h2.1v-5Z" fill="currentColor"/></svg></a>
+          <a href={contact.github} aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" fill="currentColor"/></svg></a>
+        </span>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { onPage, motion } from '../scripts/lib/core';
+  import { contact } from '../data/site';
+
+  onPage(() => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-drawer]');
+    if (!dialog) return;
+    const edge = dialog.querySelector<HTMLElement>('.edge')!;
+    const panel = dialog.querySelector<HTMLElement>('.panel')!;
+    const lines = Array.from(dialog.querySelectorAll<HTMLElement>('.ln'));
+    const form = dialog.querySelector<HTMLFormElement>('[data-drawer-form]')!;
+    const status = dialog.querySelector<HTMLElement>('[data-drawer-status]')!;
+    const ease = 'cubic-bezier(.7,0,.2,1)';
+    let closing = false;
+
+    const open = () => {
+      if (dialog.open) return;
+      document.querySelector<HTMLDialogElement>('.menu-sheet[open]')?.close();
+      dialog.showModal();
+      if (motion.off) return;
+      edge.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 640, easing: ease });
+      panel.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 560, delay: 120, easing: ease, fill: 'backwards' });
+      lines.forEach((l, i) =>
+        l.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 420 + i * 60, easing: 'cubic-bezier(.2,.7,.1,1)', fill: 'backwards' }),
+      );
+    };
+    const close = async () => {
+      if (!dialog.open || closing) return;
+      closing = true;
+      if (!motion.off) {
+        await panel.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], { duration: 420, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+      }
+      dialog.close();
+      panel.getAnimations().forEach((a) => a.cancel());
+      closing = false;
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element;
+      if (t.closest('[data-contact-open]')) { e.preventDefault(); open(); return; }
+      if (t.closest('[data-drawer-close]') || t === dialog) close();
+    };
+    const onCancel = (e: Event) => { e.preventDefault(); close(); };
+    const onOpenEvent = () => open();
+    const onSubmit = (e: SubmitEvent) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+      if (!name || !message || !/^\S+@\S+\.\S+$/.test(email)) {
+        status.textContent = 'Add your name, a valid email and a message, then press Send.';
+        form.querySelector<HTMLElement>(!name ? '[name=name]' : !/^\S+@\S+\.\S+$/.test(email) ? '[name=email]' : '[name=message]')?.focus();
+        return;
+      }
+      const body = `${message}\n\n— ${name} (${email})`;
+      window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Project enquiry from ${name}`)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your email app should open now. If it doesn't, write to ${contact.email}.`;
+    };
+
+    document.addEventListener('click', onClick);
+    dialog.addEventListener('cancel', onCancel);
+    window.addEventListener('open-contact', onOpenEvent);
+    form.addEventListener('submit', onSubmit);
+    if (location.hash === '#contact-form') open();
+    return () => {
+      document.removeEventListener('click', onClick);
+      dialog.removeEventListener('cancel', onCancel);
+      window.removeEventListener('open-contact', onOpenEvent);
+      form.removeEventListener('submit', onSubmit);
+      if (dialog.open) dialog.close();
+    };
+  });
+</script>
+
+<style>
+  .drawer { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); height: 100%; max-width: none; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; color: var(--paper); overflow: hidden; }
+  .drawer::backdrop { background: rgb(22 20 15 / 0.32); }
+  .edge { position: absolute; inset: 0; z-index: 2; background: var(--seal); transform: translateX(-100%); pointer-events: none; }
+  .panel { position: relative; height: 100%; display: flex; flex-direction: column; gap: 28px; padding: 22px clamp(20px, 3vw, 34px) 28px; background: linear-gradient(180deg, #0f0e0b, #23201a); overflow-y: auto; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--paper); font: inherit; cursor: pointer; }
+  .x:hover { color: var(--seal-on-dark); }
+  h2 { font-size: clamp(26px, 2.5vw, 34px); line-height: 1.02; margin-top: clamp(20px, 6vh, 70px); }
+  h2 .ln { display: block; }
+  .form { display: grid; gap: 14px; }
+  .field input, .field textarea {
+    width: 100%; padding: 12px 12px; border: 1px solid #3a362e; background: #1d1b16; color: var(--paper);
+    font: 500 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; resize: vertical;
+    transition: border-color var(--t-fast), background-color var(--t-fast);
+  }
+  .field textarea { min-height: 140px; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--seal-on-dark); background: #24211b; }
+  .field input::placeholder, .field textarea::placeholder { color: #7d776c; }
+  .send { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .send .btn-line { background: #3a362e; border-color: #3a362e; color: var(--paper); }
+  .send .btn-line:hover { background: var(--seal); border-color: var(--seal); color: var(--paper); }
+  .hint { margin: 0; font-size: 12px; color: var(--on-band-muted); }
+  .status { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--paper); }
+  .bottom { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--paper); display: grid; gap: 10px; }
+  .bottom .label { margin: 0; font-size: 11px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .row > a { color: var(--paper); font-size: 13px; }
+  .icons { display: flex; gap: 6px; }
+  .icons a { display: grid; place-items: center; width: 36px; height: 36px; color: var(--paper); }
+  .icons a:hover { color: var(--seal-on-dark); }
+  .icons svg { width: 20px; height: 20px; }
+</style>
