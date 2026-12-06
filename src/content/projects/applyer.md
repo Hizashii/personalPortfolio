@@ -31,7 +31,7 @@ The job feed illustrates an important engineering problem: someone can change fi
 
 The local replay below demonstrates the request-ordering rule using sample data. It does not call production systems or establish production performance.
 
-TODO(content): confirmed stack, exact contribution to this flow, production verification output, and product outcome.
+
 
 ## What I'd do next
 

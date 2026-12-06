@@ -1,0 +1,78 @@
+<canvas id="grid" aria-hidden="true"></canvas>
+<section class="hero" aria-label="Introduction">
+  <div class="tl mono">
+    <p>[<span class="role" id="role">full-stack developer</span>]</p>
+    <p>/* welcome · <span style="font-family:'Shippori Mincho',serif;text-transform:none">ようこそ</span> */</p>
+  </div>
+  <p class="tr mono">frontend + backend + ops = <b>one_system</b>;</p>
+
+  <div class="stage" id="stage" tabindex="0" role="application" aria-label="Temari ball. Drag or use arrow keys to spin it, Enter to open the panel facing you.">
+    <canvas id="temari" aria-hidden="true"></canvas>
+    <span class="hint mono" id="hint">Spin the temari · 手毬</span>
+    <span class="tip" id="tip" aria-hidden="true">Open</span>
+  </div>
+  <ul class="sr" aria-label="Projects on the ball" id="srlist"></ul>
+
+  <div class="icon" aria-hidden="true"><canvas id="cube" width="96" height="96"></canvas></div>
+  <div class="bl">
+    <h1><span>Full-stack engineer</span><span>I build systems that</span><span>hold up in real use.</span></h1>
+  </div>
+  <p class="br">I'm <em>Lachezar Dimchov</em>, a full-stack engineer and consultant in Denmark. This is where I show what I've built, what I'm testing, and how I think.</p>
+  <span class="corner c1" aria-hidden="true">「</span><span class="corner c2" aria-hidden="true">」</span>
+</section>
+<div id="panel" hidden></div>
+<style is:global>
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.temari-fragments{position:absolute;inset:0;pointer-events:none;z-index:2}.temari-fragment{position:absolute;left:50%;top:50%;width:clamp(125px,25%,165px);min-height:100px;padding:14px;background:var(--paper-raised);border:1px solid var(--hairline);color:var(--ink);display:flex;flex-direction:column;gap:6px;text-decoration:none;opacity:0;visibility:hidden;transform:translate(-50%,-50%) scale(.65);transition:transform 700ms var(--ease),opacity 400ms ease,visibility 400ms;box-shadow:0 0 0 0 transparent}.temari-fragment small{font:500 10px/1.3 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}.temari-fragment strong{font-size:clamp(16px,2vw,21px);line-height:1.05}.temari-fragment span{font-size:11px;line-height:1.35}.temari-fragment b{position:absolute;right:10px;top:8px;color:var(--seal)}@media(hover:hover) and (prefers-reduced-motion:no-preference){html:not(.motion-off) .stage:hover .temari-fragment,html:not(.motion-off) .stage:focus-within .temari-fragment{opacity:1;visibility:visible;pointer-events:auto;box-shadow:0 0 28px color-mix(in srgb,var(--paper-raised) 85%,transparent)}html:not(.motion-off) .stage:hover .fragment-spectre,html:not(.motion-off) .stage:focus-within .fragment-spectre{transform:translate(-142%,-135%) rotate(-7deg)}html:not(.motion-off) .stage:hover .fragment-applyer,html:not(.motion-off) .stage:focus-within .fragment-applyer{transform:translate(28%,-72%) rotate(6deg);transition-delay:60ms}html:not(.motion-off) .stage:hover .fragment-freight,html:not(.motion-off) .stage:focus-within .fragment-freight{transform:translate(-82%,38%) rotate(-3deg);transition-delay:120ms}.temari-fragment:hover,.temari-fragment:focus-visible{background:var(--ink);color:var(--paper);border-color:var(--ink)}.temari-fragment:hover small,.temari-fragment:focus-visible small{color:var(--paper)}}@media(prefers-reduced-motion:reduce){.temari-fragments{display:none}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){html:not(.motion-off) .stage:hover .fragment-spectre,html:not(.motion-off) .stage:focus-within .fragment-spectre{transform:translate(-180%,-145%) rotate(-10deg)}html:not(.motion-off) .stage:hover .fragment-applyer,html:not(.motion-off) .stage:focus-within .fragment-applyer{transform:translate(60%,-100%) rotate(9deg)}html:not(.motion-off) .stage:hover .fragment-freight,html:not(.motion-off) .stage:focus-within .fragment-freight{transform:translate(-45%,95%) rotate(-5deg)}}
+.hero h1{min-height:0!important;font-size:clamp(26px,2.9vw,40px)!important;line-height:1.02!important;letter-spacing:-.005em!important}
+.hero .bl{min-width:0}.hero .bl h1 span{white-space:nowrap}
+@media(max-width:760px){.hero .bl h1{font-size:clamp(22px,6.2vw,30px)!important}.hero .bl h1 span{white-space:normal}}
+
+#grid{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.site-header{position:relative;z-index:3;max-width:1320px;margin:0 auto;padding:22px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;font-size:15px}
+.seal{width:38px;height:38px;border-radius:6px;background:var(--seal);color:var(--paper);display:grid;place-items:center;font:800 14px/1 "Shippori Mincho",serif;writing-mode:vertical-rl}
+.site-header nav{display:flex;gap:clamp(14px,2.6vw,36px);font:500 12px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.site-header nav a{text-decoration:none;padding:10px 0}
+.site-header nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.cta{font:500 12px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 16px}
+@media (max-width:760px){.site-header nav{display:none}}
+
+
+.hero{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:8px clamp(16px,4vw,48px) 40px;min-height:calc(100svh - 82px);display:grid;grid-template-columns:1fr minmax(0,620px) 1fr;grid-template-rows:auto 1fr auto;gap:0 24px}
+.mono{font:500 13px/1.5 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.tl{grid-column:1;grid-row:1;align-self:start;padding-top:28px}
+.tl p{margin:0}.tl p+p{margin-top:18px;color:var(--muted)}
+.tr{grid-column:3;grid-row:1;justify-self:end;text-align:right;padding-top:28px;color:var(--ink)}
+.tr b{font-weight:500;color:var(--muted)}
+.stage{grid-column:2;grid-row:1/3;position:relative;align-self:center;width:100%;aspect-ratio:1;margin-top:24px;touch-action:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+@media (pointer:coarse){.stage{touch-action:pan-y}}
+#temari{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;left:50%;top:-6px;transform:translateX(-50%);color:var(--muted);font-size:11px;white-space:nowrap;transition:opacity .6s var(--ease)}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--paper);border:1px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:9px 12px;font:500 12px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;opacity:0;transition:opacity .18s}
+.icon{grid-column:1;grid-row:2;align-self:end;width:64px;height:64px;position:relative;margin-bottom:26px}
+.icon::before,.icon::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--ink)}
+.icon::before{left:0;top:0;border-right:0;border-bottom:0}.icon::after{right:0;bottom:0;border-left:0;border-top:0}
+.icon canvas{position:absolute;inset:8px;width:48px;height:48px}
+.bl{grid-column:1/3;grid-row:3;align-self:end}
+.hero h1{margin:0;font-weight:750;font-size:clamp(26px,2.9vw,40px);line-height:1.02;text-transform:uppercase;letter-spacing:-.005em;font-variation-settings:"wdth" 125}
+.hero h1 span{display:block}
+.br{grid-column:3;grid-row:3;justify-self:end;align-self:end;max-width:330px;text-align:right;font-size:14px;line-height:1.5;color:var(--ink)}
+.br em{font-style:normal;color:var(--ink);text-decoration:underline;text-decoration-color:var(--seal);text-underline-offset:3px}
+.corner{position:absolute;font:600 22px/1 "Shippori Mincho",serif;color:var(--ink)}
+.c1{left:clamp(16px,4vw,48px);bottom:6px}.c2{right:clamp(16px,4vw,48px);bottom:6px}
+.role{display:inline}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;min-height:auto;padding-bottom:56px}
+  .tl{grid-column:1/3;padding-top:12px}.tl p+p{margin-top:8px}
+  .tr{grid-column:1/3;grid-row:2;justify-self:start;text-align:left;padding-top:10px}
+  .stage{grid-column:1/3;grid-row:3;margin:36px auto 8px;width:min(92vw,440px)}
+  .icon{display:none}
+  .bl{grid-column:1/3;grid-row:4;margin-top:20px}
+  .br{grid-column:1/3;grid-row:5;justify-self:start;text-align:left;margin-top:16px}
+}
+
+</style>
+<script>import './temari.js';</script>

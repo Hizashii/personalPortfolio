@@ -20,10 +20,3 @@ SPECTRE shows how someone could reach that data, then checks a proposed fix. The
 
 The engine is deterministic. No LLM takes part in any decision.
 
-## Result
-
-TODO(content): publishable example, test output, supported policy boundaries, and measured outcome.
-
-## What I'd do next
-
-TODO(content): the next engineering decision, based on the current implementation.

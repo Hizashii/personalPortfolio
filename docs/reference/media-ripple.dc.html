@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media with hover video and ripple</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-uid="{{uid}}" style="position: relative; width: 100%; aspect-ratio: {{ratio}}; overflow: hidden; background: #16140F; cursor: none; font-family: 'Archivo', system-ui, sans-serif">
+<img src="{{poster}}" alt="{{alt}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+<sc-if value="{{hasVideo}}" hint-placeholder-val="{{ true }}">
+<video src="{{video}}" muted loop playsinline preload="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s cubic-bezier(.2,.7,.1,1)"></video>
+</sc-if>
+<canvas aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s"></canvas>
+<span data-pill aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none; padding: 9px 15px; border-radius: 999px; background: #ECEAE4; color: #16140F; font-weight: 600; font-size: 13px; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity .2s; will-change: transform">{{label}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"video":{"editor":null,"default":"/_blob/2c85ac5852b1b5893a202dca62eec5d9"},"poster":{"editor":null,"default":"/_blob/7eb5254039f093dbc557c04c1b78741d"},"alt":{"editor":null,"default":""},"ratio":{"editor":null,"default":"3 / 2"},"label":{"editor":"text","default":"Watch"},"mode":{"editor":"enum","options":["hover","auto"],"default":"hover"},"active":{"editor":"boolean","default":true},"$preview":{"width":480,"height":320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    if (!this.uid) this.uid = 'm' + Math.random().toString(36).slice(2, 10);
+    const video = this.props.video ?? '/_blob/2c85ac5852b1b5893a202dca62eec5d9';
+    return {
+      uid: this.uid, video, hasVideo: !!video,
+      poster: this.props.poster ?? '/_blob/7eb5254039f093dbc557c04c1b78741d',
+      alt: this.props.alt ?? '', ratio: this.props.ratio ?? '3 / 2', label: this.props.label ?? 'Watch'
+    };
+  }
+  componentDidMount() { this.tries = 0; this.init(); }
+  componentDidUpdate() { this.sync(); }
+  componentWillUnmount() {
+    this.dead = true;
+    cancelAnimationFrame(this.raf);
+    if (this.ro) this.ro.disconnect();
+    if (this.io) this.io.disconnect();
+  }
+  init() {
+    if (this.dead) return;
+    const root = document.querySelector('[data-uid="' + this.uid + '"]');
+    if (!root) { if (this.tries++ < 60) requestAnimationFrame(() => this.init()); return; }
+    this.root = root;
+    this.vid = root.querySelector('video');
+    this.img = root.querySelector('img');
+    this.cv = root.querySelector('canvas');
+    this.pill = root.querySelector('[data-pill]');
+    if (this.vid) { this.vid.muted = true; this.vid.playsInline = true; }
+    const mm = (q) => window.matchMedia && window.matchMedia(q).matches;
+    this.still = mm('(prefers-reduced-motion: reduce)');
+    this.touch = mm('(hover: none)');
+    this.ctx = this.cv.getContext('2d', { willReadFrequently: true });
+    this.off = document.createElement('canvas');
+    this.octx = this.off.getContext('2d', { willReadFrequently: true });
+    this.resize();
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(root);
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { this.hover = true; this.pill.style.opacity = '1'; this.sync(); } });
+    root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { this.hover = false; this.pill.style.opacity = '0'; this.sync(); } });
+    root.addEventListener('pointermove', (e) => this.move(e));
+    root.addEventListener('pointerdown', (e) => { this.drop(e, 900, 4); if (e.pointerType !== 'mouse') { this.tapped = !this.tapped; this.sync(); } });
+    this.io = new IntersectionObserver((es) => { this.visible = es[0].isIntersecting; this.sync(); }, { threshold: 0.45 });
+    this.io.observe(root);
+  }
+  sync() {
+    if (!this.root) return;
+    const active = this.props.active ?? true;
+    const auto = (this.props.mode === 'auto' || this.touch) && this.visible;
+    const want = active && (this.hover || this.tapped || auto);
+    if (!this.vid) return;
+    if (want) {
+      const p = this.vid.play();
+      if (p && p.catch) p.catch(() => {});
+      this.vid.style.opacity = '1';
+    } else {
+      this.vid.pause();
+      this.vid.style.opacity = '0';
+    }
+  }
+  resize() {
+    const r = this.root.getBoundingClientRect();
+    if (!r.width) return;
+    const w = Math.max(80, Math.min(520, Math.round(r.width / 2)));
+    const h = Math.max(50, Math.round(w * r.height / r.width));
+    this.w = w; this.h = h; this.sx = w / r.width; this.sy = h / r.height;
+    this.cv.width = w; this.cv.height = h; this.off.width = w; this.off.height = h;
+    this.b1 = new Int16Array(w * h); this.b2 = new Int16Array(w * h);
+    this.out = this.ctx.createImageData(w, h);
+  }
+  move(e) {
+    const r = this.root.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    this.pill.style.transform = 'translate(' + (x + 14) + 'px,' + (y + 14) + 'px)';
+    const last = this.last || { x, y };
+    const dist = Math.hypot(x - last.x, y - last.y);
+    if (dist > 6) { this.drop(e, Math.min(700, 180 + dist * 14), 3); this.last = { x, y }; }
+  }
+  drop(e, strength, rad) {
+    if (this.still || !this.b1) return;
+    const r = this.root.getBoundingClientRect();
+    const cx = Math.round((e.clientX - r.left) * this.sx), cy = Math.round((e.clientY - r.top) * this.sy);
+    const w = this.w, h = this.h;
+    for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) {
+      const px = cx + x, py = cy + y;
+      if (px < 1 || py < 1 || px >= w - 1 || py >= h - 1 || x * x + y * y > rad * rad) continue;
+      this.b1[py * w + px] += strength;
+    }
+    if (!this.running) { this.running = true; this.raf = requestAnimationFrame(() => this.loop()); }
+  }
+  source() {
+    const v = this.vid;
+    const useV = v && !v.paused && v.readyState >= 2;
+    const s = useV ? v : this.img;
+    const sw = useV ? v.videoWidth : s.naturalWidth, sh = useV ? v.videoHeight : s.naturalHeight;
+    if (!sw || !sh) return null;
+    const k = Math.max(this.w / sw, this.h / sh);
+    const dw = sw * k, dh = sh * k;
+    this.octx.drawImage(s, (this.w - dw) / 2, (this.h - dh) / 2, dw, dh);
+    return this.octx.getImageData(0, 0, this.w, this.h).data;
+  }
+  loop() {
+    if (this.dead) return;
+    const w = this.w, h = this.h;
+    let a = this.b1, b = this.b2, energy = 0;
+    for (let y = 1; y < h - 1; y++) {
+      let i = y * w + 1;
+      for (let x = 1; x < w - 1; x++, i++) {
+        let v = ((a[i - 1] + a[i + 1] + a[i - w] + a[i + w]) >> 1) - b[i];
+        v -= v >> 5;
+        b[i] = v;
+        energy += v < 0 ? -v : v;
+      }
+    }
+    this.b1 = b; this.b2 = a;
+    const src = this.source();
+    if (src) {
+      const o = this.out.data, hb = this.b1;
+      for (let y = 1; y < h - 1; y++) {
+        let i = y * w + 1;
+        for (let x = 1; x < w - 1; x++, i++) {
+          const dx = hb[i - 1] - hb[i + 1], dy = hb[i - w] - hb[i + w];
+          let sx = x + (dx >> 4), sy = y + (dy >> 4);
+          if (sx < 0) sx = 0; else if (sx >= w) sx = w - 1;
+          if (sy < 0) sy = 0; else if (sy >= h) sy = h - 1;
+          const j = (sy * w + sx) * 4, k = i * 4, sh = dx >> 3;
+          o[k] = src[j] + sh; o[k + 1] = src[j + 1] + sh; o[k + 2] = src[j + 2] + sh; o[k + 3] = 255;
+        }
+      }
+      this.ctx.putImageData(this.out, 0, 0);
+    }
+    const busy = energy / (w * h) > 0.35;
+    this.cv.style.opacity = busy ? '1' : '0';
+    if (busy) this.raf = requestAnimationFrame(() => this.loop());
+    else this.running = false;
+  }
+}
+</script>
+</body>
+</html>

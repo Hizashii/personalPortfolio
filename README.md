@@ -1,26 +1,14 @@
-My Developer Portfolio
+# Lachezar Dimchov — portfolio
 
-A minimal, animated portfolio built with React, GSAP, and TailwindCSS.
-Showcases my work, my style, and the things I enjoy building.
+Static portfolio built with Astro, TypeScript, and CSS.
 
-Features
+## Run locally
 
-⚡ Smooth GSAP animations
+```sh
+npm install
+npm run dev
+```
 
-🎨 Modern, dark UI
+Build the static site with `npm run build`. Preview the output with `npm run preview`.
 
-⛩️ Japanese-inspired touches
-
-🧩 Reusable, clean components
-
-📱 Fully responsive
-
-Tech Stack
-
-React
-
-Vite
-
-TailwindCSS
-
-GSAP (ScrollTrigger, timelines)
+Project content lives in `src/data/projects.ts`. The Applyer sample feed uses local sample data only. The unpublished AI bot case study draft lives in `drafts/ai-bot-case-study.md`.

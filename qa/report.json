@@ -4,7 +4,17 @@
     "theme": "light",
     "width": 390,
     "overflow": false,
-    "violations": []
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          [
+            "em"
+          ]
+        ]
+      }
+    ]
   },
   {
     "route": "/work/spectre/",
@@ -46,7 +56,17 @@
     "theme": "light",
     "width": 768,
     "overflow": false,
-    "violations": []
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          [
+            "em"
+          ]
+        ]
+      }
+    ]
   },
   {
     "route": "/work/spectre/",
@@ -88,7 +108,17 @@
     "theme": "light",
     "width": 1440,
     "overflow": false,
-    "violations": []
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "nodes": [
+          [
+            "em"
+          ]
+        ]
+      }
+    ]
   },
   {
     "route": "/work/spectre/",

@@ -1,5 +1,7 @@
 export {};
 function initialize(){
+ const carousel=document.querySelector<HTMLElement>('[data-carousel]');const scrollCarousel=(direction:number)=>{const card=carousel?.querySelector<HTMLElement>('.work-card');if(carousel&&card)carousel.scrollBy({left:direction*(card.offsetWidth+24),behavior:document.documentElement.classList.contains('motion-off')?'instant':'smooth'});};document.querySelector('[data-carousel-prev]')?.addEventListener('click',()=>scrollCarousel(-1));document.querySelector('[data-carousel-next]')?.addEventListener('click',()=>scrollCarousel(1));carousel?.addEventListener('keydown',event=>{if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();scrollCarousel(event.key==='ArrowRight'?1:-1);}});
+ const desktop=matchMedia('(min-width: 900px)');document.querySelectorAll<HTMLDetailsElement>('.experience-detail').forEach(item=>item.open=desktop.matches);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll<HTMLButtonElement>('[data-experiment-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-experiment-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));document.querySelectorAll<HTMLElement>('[data-experiment-tags]').forEach(tile=>tile.hidden=button.dataset.experimentFilter!=='All'&&!tile.dataset.experimentTags?.includes(button.dataset.experimentFilter??''));}));
  const dialog=document.querySelector<HTMLDialogElement>('.menu-sheet');

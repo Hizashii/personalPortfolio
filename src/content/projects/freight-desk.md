@@ -18,12 +18,5 @@ A Danish logistics consultancy used Excel for its freight cost work.
 
 The project rebuilds that work as a web platform, with full-stack engineering across the interface and the data flow.
 
-TODO(content): stack, workflow details, key decisions and their trade-offs, and whether the client can be named.
 
-## Result
 
-TODO(content): approved screenshots and a verified outcome.
-
-## What I'd do next
-
-TODO(content): next steps that reflect the actual project state.

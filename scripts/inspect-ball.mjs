@@ -1,0 +1,2 @@
+﻿import {chromium} from '@playwright/test';const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto('https://elsalaz.xyz/',{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(15000);await page.screenshot({path:'qa/elsalaz-reference.png'});console.log((await page.locator('body').innerText()).slice(0,6000));await browser.close();
+
