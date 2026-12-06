@@ -21,7 +21,7 @@ export const learned = [
   { org: 'School', role: 'Web development · multimedia design', kanji: '学', gloss: 'manabu · to learn', detail: "Professional Bachelor's in Web Development, finishing January 2027, taught in English. Before that, an AP degree in multimedia design." },
 ];
 
-/** [Languages] — typed out line by line. `level` is highlighted in seal red. */
+/** [Languages] - typed out line by line. `level` is highlighted in seal red. */
 export const languages = [
   { name: 'Bulgarian', level: 'Native', note: '.' },
   { name: 'English', level: 'Fluent', note: ', I work in it every day.' },

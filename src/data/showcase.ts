@@ -10,20 +10,20 @@ export const projectMedia: Record<string, Media & { context: string }> = {
     video: '/media/spectre.mp4',
     poster: '/media/spectre-poster.webp',
     panel: '/media/spectre-panel.webp',
-    context: 'Solo engineer — Security tooling',
+    context: 'Solo engineer - Security tooling',
   },
   applyer: {
     video: '/media/applyer.mp4',
     poster: '/media/applyer-poster.webp',
     panel: '/media/applyer-panel.webp',
-    context: 'Founding engineer — Small product team',
+    context: 'Founding engineer - Small product team',
   },
   'freight-desk': {
     video: '/media/freight-desk.mp4',
     poster: '/media/freight-desk-poster.webp',
     panel: '/media/freight-desk-panel.webp',
     illustration: true,
-    context: 'Full-stack engineer — Client project',
+    context: 'Full-stack engineer - Client project',
   },
 };
 
