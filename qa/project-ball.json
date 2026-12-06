@@ -1,0 +1,13 @@
+{
+  "keyboardRotates": true,
+  "off": "motion-off",
+  "persisted": "motion-off",
+  "projects": [
+    "SPECTRE ↗",
+    "Applyer ↗",
+    "Freight desk ↗"
+  ],
+  "overflow": false,
+  "violations": [],
+  "reducedMotionStatic": true
+}
