@@ -47,7 +47,15 @@ const ogUrl = canonical ? new URL(`/og/${og}.png`, canonical).href : `/og/${og}.
     {canonical && <link rel="canonical" href={canonical} />}
     <script is:inline>
       // Apply the saved Animations preference before first paint, so nothing animates and then stops.
-      try { if (localStorage.getItem('portfolio-motion') === 'off') document.documentElement.classList.add('motion-off'); } catch {}
+      // Animations are on unless the visitor turns them off in the Display panel.
+      // To follow the OS "reduce motion" setting by default instead, set RESPECT_OS to true.
+      (function () {
+        var RESPECT_OS = false;
+        var saved = null;
+        try { saved = localStorage.getItem('portfolio-motion'); } catch (e) {}
+        var osReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (saved === 'off' || (saved === null && RESPECT_OS && osReduce)) document.documentElement.classList.add('motion-off');
+      })();
     </script>
     <ClientRouter />
   </head>

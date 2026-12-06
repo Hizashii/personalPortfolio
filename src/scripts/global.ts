@@ -8,12 +8,8 @@ import { mountRipple } from './ripple';
 /* ------------------------------------------------------------------ */
 function displayPanel() {
   const root = document.documentElement;
-  const system = matchMedia('(prefers-reduced-motion: reduce)');
-  let off = system.matches;
-  try {
-    off = system.matches || localStorage.getItem('portfolio-motion') === 'off';
-    root.classList.toggle('readable-mode', localStorage.getItem('portfolio-readable') === 'on');
-  } catch {}
+  let off = root.classList.contains('motion-off');
+  try { root.classList.toggle('readable-mode', localStorage.getItem('portfolio-readable') === 'on'); } catch {}
   const panel = document.querySelector<HTMLElement>('[data-a11y]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-a11y-toggle]');
   const motionBtn = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
@@ -45,7 +41,7 @@ function displayPanel() {
   };
   const onToggle = () => setOpen(!panel?.classList.contains('open'));
   const onMotion = () => {
-    off = system.matches ? true : !off;
+    off = !off;
     try { localStorage.setItem('portfolio-motion', off ? 'off' : 'on'); } catch {}
     render(); flash(motionBtn);
   };
@@ -255,14 +251,45 @@ function sectionIcons() {
 /* ------------------------------------------------------------------ */
 function menuSheet() {
   const dialog = document.querySelector<HTMLDialogElement>('.menu-sheet');
-  const open = () => dialog?.showModal();
-  const close = () => dialog?.close();
+  if (!dialog) return;
+  const ease = 'cubic-bezier(.7,0,.2,1)';
+  const items = () => Array.from(dialog.querySelectorAll<HTMLElement>('nav > *, .sheet-foot'));
+  let closing = false;
+  const open = () => {
+    if (dialog.open) return;
+    dialog.showModal();
+    sound.play('swoosh');
+    if (motion.off) return;
+    dialog.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 520, easing: ease });
+    items().forEach((el, i) =>
+      el.animate([{ opacity: 0, transform: 'translateY(40px) skewY(4deg)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 200 + i * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }),
+    );
+  };
+  const close = async () => {
+    if (!dialog.open || closing) return;
+    closing = true;
+    if (!motion.off) {
+      await dialog.animate([{ clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(100% 0 0 0)' }], { duration: 420, easing: ease, fill: 'forwards' }).finished.catch(() => {});
+    }
+    dialog.close();
+    dialog.getAnimations().forEach((a) => a.cancel());
+    closing = false;
+  };
   const openBtn = document.querySelector('[data-menu-open]');
   const closeBtn = document.querySelector('[data-menu-close]');
+  const onCancel = (e: Event) => { e.preventDefault(); void close(); };
+  const onLink = () => { dialog.close(); };
   openBtn?.addEventListener('click', open);
   closeBtn?.addEventListener('click', close);
-  dialog?.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-  return () => { openBtn?.removeEventListener('click', open); closeBtn?.removeEventListener('click', close); };
+  dialog.addEventListener('cancel', onCancel);
+  const links = Array.from(dialog.querySelectorAll('a'));
+  links.forEach((a) => a.addEventListener('click', onLink));
+  return () => {
+    openBtn?.removeEventListener('click', open);
+    closeBtn?.removeEventListener('click', close);
+    dialog.removeEventListener('cancel', onCancel);
+    links.forEach((a) => a.removeEventListener('click', onLink));
+  };
 }
 
 /* Letters that hop away from the cursor, and water ripples on any [data-ripple] media. */
