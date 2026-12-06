@@ -1,1 +1,46 @@
-<aside class="motion-panel" aria-label="Accessibility options"><details><summary aria-label="Open display settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--paper)"/><circle cx="15" cy="17" r="3" fill="var(--paper)"/></svg><span>Display</span></summary><div class="motion-panel-body"><h2>Make yourself comfortable.</h2><button type="button" data-motion-toggle aria-pressed="false">Animations <span data-motion-label>On</span></button><button type="button" data-readable-toggle aria-pressed="false">Readable mode <span data-readable-label>Off</span></button><p data-motion-note role="status">Your preferences stay in this browser.</p></div></details></aside>
+<aside class="a11y" aria-label="Display settings" data-a11y>
+  <div class="list" id="a11y-list" data-a11y-list>
+    <button type="button" class="opt" data-motion-toggle aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3 0 3-6 6-6s3 6 6 6 3-6 6-6" /></svg>
+      <span class="tip">Animations — <b data-motion-label>On</b></span>
+    </button>
+    <button type="button" class="opt" data-readable-toggle aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" /></svg>
+      <span class="tip">Readable mode — <b data-readable-label>Off</b></span>
+    </button>
+    <button type="button" class="opt" data-sound-toggle aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h4l5-4v12l-5-4H4Z" /><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /><path class="mute" d="M16 9l5 6M21 9l-5 6" /></svg>
+      <span class="tip">Sound — <b data-sound-label>Off</b></span>
+    </button>
+  </div>
+  <button type="button" class="toggle" data-a11y-toggle aria-expanded="false" aria-controls="a11y-list" aria-label="Display settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none" /><path d="M5 8.5h14M12 8.5v5.5M12 14l-3.5 6.5M12 14l3.5 6.5" /></svg>
+  </button>
+  <p class="sr-only" data-motion-note role="status"></p>
+</aside>
+
+<style>
+  .a11y { position: fixed; right: 12px; top: 50%; z-index: 45; display: flex; align-items: center; gap: 10px; transform: translateY(-50%); }
+  .toggle, .opt { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: var(--ink); color: var(--paper); cursor: pointer; transition: background-color var(--t-fast), transform var(--t-fast); }
+  .toggle:hover, .opt:hover { background: var(--seal); }
+  :global(.tone-dark) .toggle, :global(.tone-dark) .opt { background: var(--paper); color: var(--ink); }
+  :global(.tone-dark) .toggle:hover, :global(.tone-dark) .opt:hover, :global(.tone-dark) .opt[aria-pressed='true'], :global(.tone-dark) .toggle[aria-expanded='true'] { background: var(--seal); color: var(--paper); }
+  .toggle[aria-expanded='true'] { background: var(--seal); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .list { display: grid; gap: 8px; }
+  .opt { position: relative; opacity: 0; transform: translateX(14px) scale(0.8); pointer-events: none; transition: opacity 0.22s var(--ease), transform 0.3s var(--ease), background-color var(--t-fast); }
+  .a11y.open .opt { opacity: 1; transform: none; pointer-events: auto; }
+  .a11y.open .opt:nth-child(2) { transition-delay: 40ms; }
+  .a11y.open .opt:nth-child(3) { transition-delay: 80ms; }
+  .opt[aria-pressed='true'] { background: var(--seal); }
+  .opt .mute { display: none; }
+  .opt[data-sound-toggle][aria-pressed='false'] .wave { display: none; }
+  .opt[data-sound-toggle][aria-pressed='false'] .mute { display: block; }
+  .tip { position: absolute; right: calc(100% + 8px); top: 50%; padding: 6px 9px; background: var(--ink); color: var(--paper); font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity var(--t-fast); }
+  .tip b { font-weight: 500; color: var(--seal-on-dark); }
+  .opt:hover .tip, .opt:focus-visible .tip, .opt.flash .tip { opacity: 1; }
+  @media (max-width: 760px) {
+    .a11y { top: auto; bottom: 14px; right: 10px; transform: none; flex-direction: column-reverse; align-items: flex-end; }
+    .toggle, .opt { width: 40px; height: 40px; }
+  }
+</style>
