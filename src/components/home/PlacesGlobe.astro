@@ -5,14 +5,14 @@ import { places } from '../../data/showcase';
   <span class="mark m1" aria-hidden="true">「</span><span class="mark m2" aria-hidden="true">」</span>
   <div class="copy">
     <span class="icon-frame" aria-hidden="true"><canvas data-icon="globe"></canvas><span class="tl"></span><span class="br"></span></span>
-    <h2 class="label" id="places-title">[<span data-scramble>Lived / visited / next</span>]</h2>
+    <h2 class="label" id="places-title">[<span data-scramble>Lived / visited</span>]</h2>
     <p class="hatchline" aria-hidden="true">//////</p>
     <p class="small">Places that shaped how I work.</p>
     <p class="code">const home = ['BG', 'DK']; <span class="muted">// + one more someday</span></p>
   </div>
 
   <div class="globe" data-globe data-cursor="Drag to spin" tabindex="0" role="img"
-    aria-label={`Globe. Lived: ${places.lived.map((p) => p.name).join(', ')}. Visited: ${places.visited.map((p) => p.name).join(', ')}. Next: ${places.next.name}.`}>
+    aria-label={`Globe. Lived: ${places.lived.map((p) => p.name).join(', ')}. Visited: ${places.visited.map((p) => p.name).join(', ')}.`}>
     <canvas aria-hidden="true"></canvas>
     <span class="tip label" data-globe-tip aria-hidden="true"></span>
   </div>
@@ -20,7 +20,6 @@ import { places } from '../../data/showcase';
   <ul class="legend label">
     <li><span class="key k-lived"></span>Lived · {places.lived.map((p) => p.name).join(', ')}</li>
     <li><span class="key k-visited"></span>Visited · {places.visited.map((p) => p.name).join(', ')}</li>
-    <li><span class="key k-next"></span>Next · {places.next.name}</li>
   </ul>
 </section>
 
@@ -82,12 +81,6 @@ import { places } from '../../data/showcase';
         ctx.fillRect(p.x - s, p.y - s, s * 2, s * 2);
       }
       ctx.globalAlpha = 1;
-      // next: Copenhagen, a hollow ring
-      const n = project(places.next.lat, places.next.lon);
-      if (n.z > 0) {
-        ctx.strokeStyle = SEAL; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(n.x, n.y, r * 3.2, 0, Math.PI * 2); ctx.stroke();
-      }
       ctx.strokeStyle = INK; ctx.globalAlpha = 0.25; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(W / 2, W / 2, R, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
       if (pointer && hoverCode && data.names[hoverCode]) {
@@ -146,7 +139,7 @@ import { places } from '../../data/showcase';
   .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; justify-items: end; align-self: start; padding-top: 80px; font-size: 11px; }
   .legend li { display: flex; align-items: center; gap: 8px; }
   .key { width: 9px; height: 9px; display: inline-block; }
-  .k-lived { background: var(--seal); } .k-visited { background: var(--ink); } .k-next { border: 2px solid var(--seal); border-radius: 50%; }
+  .k-lived { background: var(--seal); } .k-visited { background: var(--ink); }
   @media (max-width: 900px) {
     .places { grid-template-columns: 1fr; }
     .copy, .legend { padding-top: 0; }

@@ -11,9 +11,9 @@ start?.addEventListener('click', () => {
  events?.replaceChildren();
  log('Request 1: all Denmark. Simulated response delay: 4 seconds.');
  if (status) status.textContent = 'Searching…';
- setTimeout(() => { if(run !== generation) return; log('Filter changed to Copenhagen. Request 2 starts with a bounded page size of 2.'); const select=document.querySelector<HTMLSelectElement>('[data-location]'); if(select){select.value='Copenhagen';select.dispatchEvent(new Event('change'));} },1000);
- setTimeout(() => { if(run !== generation) return; log('Request 2 resolves. New results shown: 2 Copenhagen sample roles.'); if(status) status.textContent='New results shown.'; },1800);
- setTimeout(() => { if(run !== generation) return; log('Request 1 resolves late. Its request ID is stale: older response ignored.'); if(status) status.textContent='Older response ignored. Copenhagen results remain.'; },4000);
+ setTimeout(() => { if(run !== generation) return; log('Filter changed to Aarhus. Request 2 starts with a bounded page size of 2.'); const select=document.querySelector<HTMLSelectElement>('[data-location]'); if(select){select.value='Aarhus';select.dispatchEvent(new Event('change'));} },1000);
+ setTimeout(() => { if(run !== generation) return; log('Request 2 resolves. New results shown: 2 Aarhus sample roles.'); if(status) status.textContent='New results shown.'; },1800);
+ setTimeout(() => { if(run !== generation) return; log('Request 1 resolves late. Its request ID is stale: older response ignored.'); if(status) status.textContent='Older response ignored. Aarhus results remain.'; },4000);
 });
 reset?.addEventListener('click',()=>{ generation++;events?.replaceChildren();log('Replay reset.');if(status)status.textContent='Ready to replay.';const select=document.querySelector<HTMLSelectElement>('[data-location]');if(select){select.value='all';select.dispatchEvent(new Event('change'));}});
 

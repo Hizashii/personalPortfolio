@@ -126,7 +126,6 @@ export const skills: Skill[] = [
 export const places = {
   lived: [{ code: '100', name: 'Bulgaria' }, { code: '208', name: 'Denmark' }],
   visited: [{ code: '392', name: 'Japan' }],
-  next: { name: 'Copenhagen', lat: 55.676, lon: 12.568 },
 };
 
 export const marquee = [
