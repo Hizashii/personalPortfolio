@@ -3,8 +3,8 @@
  *
  * - `onPage` runs setup on each Astro page load (view transitions) and the
  *   returned cleanup before the next swap, so canvases and timers never leak.
- * - `motion` reflects both the OS setting and the Display panel's "Animations" switch
- *   (`html.motion-off`), and notifies subscribers when it changes.
+ * - `motion` reflects the Display panel's "Animations" switch (`html.motion-off`) and
+ *   notifies subscribers when it changes. The switch defaults to on; see SiteLayout.astro.
  */
 
 export type Cleanup = (() => void) | void;
@@ -18,12 +18,11 @@ export function onPage(setup: () => Cleanup): void {
   });
 }
 
-const reduceQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 const listeners = new Set<(off: boolean) => void>();
 
 export const motion = {
   get off(): boolean {
-    return Boolean(reduceQuery?.matches) || document.documentElement.classList.contains('motion-off');
+    return document.documentElement.classList.contains('motion-off');
   },
   subscribe(fn: (off: boolean) => void): () => void {
     listeners.add(fn);
@@ -41,7 +40,6 @@ if (typeof document !== 'undefined') {
     }
   };
   new MutationObserver(notify).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-  reduceQuery?.addEventListener('change', notify);
 }
 
 export const finePointer = (): boolean => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
