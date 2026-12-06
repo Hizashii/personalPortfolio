@@ -1,8 +1,176 @@
 ---
-import {services} from '../data/services';
+import { services } from '../data/services';
+
+/* Node positions on the blueprint (percent of the panel), and the route a request takes to reach each one. */
+const nodes = [
+  { x: 28, y: 11 }, { x: 72, y: 14 }, { x: 50, y: 31 }, { x: 36, y: 51 }, { x: 64, y: 70 }, { x: 46, y: 89 },
+];
+const routes = [[0], [1], [0, 2], [0, 2, 3], [0, 2, 3, 4], [0, 2, 3, 4, 5]];
+const links: [number, number][] = [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5]];
+const zones = ['interface', 'api', 'data', 'infrastructure', 'security'];
+
+/* Deterministic bar field for the band background. */
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const bars = Array.from({ length: 46 }, (_, i) => ({ left: (i / 46) * 100 + rand() * 1.2, h: 18 + rand() * 62, w: 8 + rand() * 14, d: 6 + rand() * 6, delay: -rand() * 8 }));
+const digits = Array.from({ length: 10 }, (_, i) => i);
 ---
-<section class="services-band section" id="services"><div class="wrap"><div class="system-heading"><div><p class="mono">Services · 仕事</p><h2>System map</h2><p>From the first interaction to the systems underneath.</p></div><span class="system-counter" data-service-count aria-live="polite">01</span></div><div class="system-layout"><div class="system-map" role="group" aria-label="Select a service">{services.map((service,i)=><button type="button" class="system-node" data-service={i} aria-pressed={i===0} style={`--row:${i}`}><span class="system-node-dot"></span><span>{service.title}</span><small>{service.layer}</small></button>)}</div><div class="system-description" aria-live="polite"><span class="mono">What I do / Services</span><h3 data-service-title>{services[0].title}</h3><p data-service-detail>{services[0].detail}</p><p class="mono system-position">Stack position: full-stack<br/>Based in: Denmark</p></div></div></div></section>
+<section class="services" id="services" data-band aria-labelledby="services-title">
+  <div class="bars" aria-hidden="true">
+    {bars.map((b) => <span style={`left:${b.left}%;height:${b.h}%;width:${b.w}px;animation-duration:${b.d}s;animation-delay:${b.delay}s`}></span>)}
+  </div>
+  <div class="inner wrap">
+    <div class="left">
+      <span class="icon-frame" aria-hidden="true"><canvas data-icon="layers"></canvas><span class="tl"></span><span class="br"></span></span>
+      <div class="counter" aria-hidden="true">
+        <span class="col" data-col="0">{digits.map((d) => <span>{d}</span>)}</span>
+        <span class="col" data-col="1">{digits.map((d) => <span>{d}</span>)}</span>
+      </div>
+      <div class="intro">
+        <p class="label">What I do <span class="kanji">· 仕事</span></p>
+        <h2 class="h-wide" id="services-title">Services</h2>
+        <p class="small">The work I like to focus on, mapped onto the stack it lives in. Pick a node.</p>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="panel" role="group" aria-label="Services on the stack">
+        <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="50" y1="0" x2={nodes[0].x} y2={nodes[0].y} />
+          <line x1="50" y1="0" x2={nodes[1].x} y2={nodes[1].y} />
+          {links.map(([a, b]) => <line x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y} />)}
+        </svg>
+        {zones.map((z, i) => <span class="zone" style={`top:${i * 20}%`}><span class="zone-label">{z}</span></span>)}
+        <span class="coord c-tl">(0,1)</span><span class="coord c-tr">(1,1)</span><span class="coord c-bl">(0,0)</span><span class="coord c-br">(1,0)</span>
+        <span class="packet" data-packet aria-hidden="true"></span>
+        {services.map((s, i) => (
+          <button type="button" class="node" data-node={i} aria-pressed={i === 0 ? 'true' : 'false'}
+            data-route={JSON.stringify(routes[i])} style={`left:${nodes[i].x}%;top:${nodes[i].y}%`}>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="name">{s.title}</span>
+          </button>
+        ))}
+      </div>
+      <p class="label explore">Click to explore</p>
+    </div>
+
+    <div class="right">
+      <div aria-live="polite">
+        <h3 class="h-wide" data-service-title>{services[0].title}</h3>
+        <p class="small" data-service-detail>{services[0].detail}</p>
+      </div>
+      <p class="label position">Stack position: full-stack<br />Based in: Esbjerg → Copenhagen</p>
+    </div>
+  </div>
+</section>
+
 <script>
-import {services} from '../data/services';
-document.addEventListener('astro:page-load',()=>{const nodes=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-service]'));function select(i:number){const service=services[i];if(!service)return;nodes.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)));const count=document.querySelector('[data-service-count]'),title=document.querySelector('[data-service-title]'),detail=document.querySelector('[data-service-detail]');if(count)count.textContent=String(i+1).padStart(2,'0');if(title)title.textContent=service.title;if(detail)detail.textContent=service.detail;}nodes.forEach((node,i)=>{node.addEventListener('click',()=>select(i));node.addEventListener('mouseenter',()=>select(i));node.addEventListener('keydown',event=>{if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const next=(i+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)+nodes.length)%nodes.length;nodes[next]?.focus();select(next);});});});
+  import { onPage, motion } from '../scripts/lib/core';
+  import { services } from '../data/services';
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('.services');
+    if (!section) return;
+    const buttons = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-node]'));
+    const title = section.querySelector<HTMLElement>('[data-service-title]')!;
+    const detail = section.querySelector<HTMLElement>('[data-service-detail]')!;
+    const cols = Array.from(section.querySelectorAll<HTMLElement>('[data-col]'));
+    const packet = section.querySelector<HTMLElement>('[data-packet]')!;
+    let current = -1, raf = 0;
+
+    const setCounter = (n: number) => {
+      const s = String(n).padStart(2, '0');
+      cols.forEach((c, i) => (c.style.transform = `translateY(${-Number(s[i]) * 10}%)`));
+    };
+    const travel = (route: number[]) => {
+      cancelAnimationFrame(raf);
+      const pts = [{ x: 50, y: 0 }, ...route.map((i) => ({ x: parseFloat(buttons[i].style.left), y: parseFloat(buttons[i].style.top) }))];
+      if (motion.off) { const end = pts[pts.length - 1]; packet.style.left = `${end.x}%`; packet.style.top = `${end.y}%`; return; }
+      const lens = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+      const total = lens.reduce((a, b) => a + b, 0);
+      const start = performance.now(), dur = 300 + total * 6;
+      packet.classList.add('is-on');
+      const frame = (now: number) => {
+        let d = Math.min(1, (now - start) / dur);
+        d = 1 - Math.pow(1 - d, 2);
+        let along = d * total, i = 0;
+        while (i < lens.length - 1 && along > lens[i]) { along -= lens[i]; i++; }
+        const k = lens[i] ? along / lens[i] : 1;
+        packet.style.left = `${pts[i].x + (pts[i + 1].x - pts[i].x) * k}%`;
+        packet.style.top = `${pts[i].y + (pts[i + 1].y - pts[i].y) * k}%`;
+        if (d < 1) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    const select = (i: number) => {
+      if (i === current) return;
+      current = i;
+      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+      title.textContent = services[i].title;
+      detail.textContent = services[i].detail;
+      setCounter(i + 1);
+      travel(JSON.parse(buttons[i].dataset.route || '[]'));
+    };
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => select(i));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') select(i); });
+      b.addEventListener('keydown', (e) => {
+        if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        const n = (i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[n].focus();
+        select(n);
+      });
+    });
+    select(0);
+    return () => cancelAnimationFrame(raf);
+  });
 </script>
+
+<style>
+  .services { position: relative; overflow: hidden; background: var(--oxblood); padding-block: clamp(90px, 10vw, 150px); }
+  .bars { position: absolute; inset: 0; pointer-events: none; }
+  .bars span { position: absolute; top: 0; background: var(--oxblood-bar); transform-origin: top; animation: bar ease-in-out infinite alternate; }
+  @keyframes bar { from { transform: scaleY(0.55); } to { transform: scaleY(1); } }
+  .services::after { content: ''; position: absolute; inset: auto 0 0 0; height: 160px; background: linear-gradient(transparent, var(--ink)); pointer-events: none; }
+
+  .inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: stretch; }
+  .left, .right { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .right { text-align: right; align-items: flex-end; }
+  .counter { display: flex; align-items: flex-start; height: 1em; overflow: hidden; font: 500 clamp(96px, 11vw, 168px)/1 var(--font-mono); letter-spacing: -0.04em; margin-top: 18px; }
+  .col { display: flex; flex-direction: column; transition: transform 0.7s var(--ease); }
+  .col span { height: 1em; }
+  .intro .label { margin: 0 0 10px; opacity: 0.8; }
+  .intro h2 { font-size: clamp(28px, 2.8vw, 40px); }
+  .small { margin: 12px 0 0; max-width: 34ch; font-size: 13px; line-height: 1.55; color: var(--on-band-muted); }
+  .right h3 { font-size: clamp(20px, 2vw, 28px); }
+  .right .small { margin-left: auto; }
+  .position { margin: 0; color: var(--on-band-muted); line-height: 1.8; }
+
+  .center { display: grid; gap: 14px; justify-items: center; }
+  .panel { position: relative; width: 100%; aspect-ratio: 3 / 4.3; border: 1px solid color-mix(in srgb, var(--paper) 45%, transparent); background: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .wires line { stroke: color-mix(in srgb, var(--paper) 55%, transparent); stroke-width: 0.35; vector-effect: non-scaling-stroke; }
+  .zone { position: absolute; left: 0; right: 0; height: 20%; border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); }
+  .zone:first-of-type { border-top: 0; }
+  .zone-label { position: absolute; left: 8px; top: 6px; font: 400 10px/1 var(--font-mono); color: color-mix(in srgb, var(--paper) 55%, transparent); }
+  .coord { position: absolute; font: 400 9px/1 var(--font-mono); color: color-mix(in srgb, var(--paper) 50%, transparent); }
+  .c-tl { left: 6px; top: -16px; } .c-tr { right: 6px; top: -16px; } .c-bl { left: 6px; bottom: -16px; } .c-br { right: 6px; bottom: -16px; }
+  .node { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--paper); cursor: pointer; }
+  .num { display: grid; place-items: center; width: 24px; height: 24px; background: var(--seal-on-dark); color: var(--paper); font: 500 10px/1 var(--font-mono); outline: 1px solid color-mix(in srgb, var(--paper) 70%, transparent); transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast); }
+  .name { font: 500 10px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; text-shadow: 0 1px 6px var(--oxblood); }
+  .node[aria-pressed='true'] .num { background: var(--paper); color: var(--ink); transform: scale(1.15); }
+  .node:hover .num { transform: scale(1.15); }
+  .packet { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper) 25%, transparent); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .packet:global(.is-on) { opacity: 1; }
+  .explore { margin: 18px 0 0; color: var(--on-band-muted); }
+
+  @media (max-width: 900px) {
+    .inner { grid-template-columns: 1fr; }
+    .left, .right { gap: 24px; }
+    .right { text-align: left; align-items: flex-start; }
+    .right .small { margin-left: 0; }
+    .center { order: 2; max-width: 360px; width: 100%; justify-self: center; }
+    .right { order: 3; }
+  }
+</style>

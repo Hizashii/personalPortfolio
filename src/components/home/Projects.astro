@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHead from './SectionHead.astro';
+import MediaFrame from './MediaFrame.astro';
+import { projectMedia, experiments } from '../../data/showcase';
+import { contact } from '../../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const repoFor: Record<string, string> = {
+  kiwi: 'https://github.com/Sinyedu/Hackathon',
+  dockproof: 'https://github.com/Sinyedu/Hackathon',
+  qwaiter: 'https://github.com/Sinyedu/Spisnem',
+};
+const cards = [
+  ...projects.map((p) => {
+    const m = projectMedia[p.data.slug];
+    return { title: p.data.title, href: `/work/${p.data.slug}/`, cta: 'View project', context: m?.context ?? p.data.role, media: m };
+  }),
+  ...experiments.filter((e) => e.media).map((e) => ({
+    title: e.title,
+    href: repoFor[e.slug] ?? contact.github,
+    cta: 'View code',
+    context: `${e.tools} — Experiment`,
+    media: { ...e.media!, context: '' },
+  })),
+];
+---
+<section class="projects wrap" id="work" aria-labelledby="work-title">
+  <SectionHead icon="browser" label="Selected projects" kanji="作品" title="Selected projects" id="work-title"
+    intro="Different problems. The same care from system to interface. Hover a card to play it.">
+    <a slot="action" class="btn-line" href={contact.github}>View all on GitHub</a>
+  </SectionHead>
+
+  <div class="track" data-carousel tabindex="0" aria-label="Projects, scroll sideways">
+    {cards.map((c, i) => (
+      <article class="card">
+        <a class="media-link" href={c.href} aria-label={`${c.title}: ${c.cta.toLowerCase()}`}>
+          {c.media && <MediaFrame poster={c.media.poster} video={c.media.video} alt={`${c.title} preview`} illustration={c.media.illustration} eager={i < 2} />}
+        </a>
+        <div class="row">
+          <h3 class="label name">{c.title}</h3>
+          <a class="btn-line no-arrow cta" href={c.href}>{c.cta}</a>
+        </div>
+        <p class="context">{c.context}</p>
+      </article>
+    ))}
+  </div>
+  <div class="controls">
+    <button class="btn-square" type="button" data-prev aria-label="Previous project">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1 3 7l7 6z" fill="currentColor" /></svg>
+    </button>
+    <button class="btn-square" type="button" data-next aria-label="Next project">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="m4 1 7 6-7 6z" fill="currentColor" /></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  import { onPage, motion } from '../../scripts/lib/core';
+  import { mountRipple } from '../../scripts/ripple';
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('.projects');
+    const track = section?.querySelector<HTMLElement>('[data-carousel]');
+    if (!section || !track) return;
+    const prev = section.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = section.querySelector<HTMLButtonElement>('[data-next]')!;
+    const step = () => (track.querySelector<HTMLElement>('.card')?.offsetWidth ?? 400) + 20;
+    const go = (dir: number) => track.scrollBy({ left: dir * step(), behavior: motion.off ? 'auto' : 'smooth' });
+    const update = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      go(e.key === 'ArrowRight' ? 1 : -1);
+    };
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', update, { passive: true });
+    track.addEventListener('keydown', onKey);
+    update();
+    const ripples = Array.from(section.querySelectorAll<HTMLElement>('[data-ripple]')).map(mountRipple);
+    return () => {
+      ripples.forEach((r) => r());
+      track.removeEventListener('scroll', update);
+      track.removeEventListener('keydown', onKey);
+    };
+  });
+</script>
+
+<style>
+  .projects { padding-block: clamp(80px, 10vw, 150px) clamp(60px, 7vw, 100px); }
+  .track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(540px, 84vw);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    padding-bottom: 6px;
+    margin-right: calc(-1 * clamp(16px, 3vw, 40px));
+    scrollbar-width: none;
+    outline-offset: 6px;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .card { scroll-snap-align: start; min-width: 0; }
+  .media-link { display: block; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+  .name { margin: 0; font-size: 14px; letter-spacing: 0.06em; }
+  .cta { min-height: 34px; padding: 0 14px; font-size: 11px; }
+  .card:hover .cta, .card:focus-within .cta { background: var(--seal); border-color: var(--seal); color: var(--paper); }
+  .context { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
+  .controls { display: flex; gap: 10px; margin-top: 28px; }
+</style>
