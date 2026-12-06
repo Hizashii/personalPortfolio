@@ -13,7 +13,7 @@ import { marks, terminal } from '../../data/about';
         ))}
       </div>
       <div class="foot label">
-        <span data-mark-reading>{marks[0].kanji} — {marks[0].reading}</span>
+        <span data-mark-reading>{marks[0].kanji} - {marks[0].reading}</span>
         <span class="nav"><span data-mark-count>1/{marks.length}</span>
           <button type="button" data-prev aria-label="Previous">◀</button><button type="button" data-next aria-label="Next">▶</button></span>
       </div>
@@ -63,7 +63,7 @@ import { marks, terminal } from '../../data/about';
         seals[i].classList.remove('on'); copies[i].classList.remove('on'); copies[i].setAttribute('aria-hidden', 'true');
         i = next;
         seals[i].classList.add('on'); copies[i].classList.add('on'); copies[i].setAttribute('aria-hidden', 'false');
-        reading.textContent = `${seals[i].dataset.kanji} — ${seals[i].dataset.reading}`;
+        reading.textContent = `${seals[i].dataset.kanji} - ${seals[i].dataset.reading}`;
         count.textContent = `${i + 1}/${seals.length}`;
         sound.play('stone');
       };
