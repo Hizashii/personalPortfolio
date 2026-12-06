@@ -1,5 +1,0 @@
----
-import { getCollection } from 'astro:content';
-const projects=(await getCollection('projects')).sort((a,b)=>a.data.order-b.data.order);
----
-<section class="project-ball-widget" aria-label="Explore projects"><div class="project-ball" data-project-ball tabindex="0" role="group" aria-label="Project ball. Drag to spin, or use arrow keys to rotate."><svg class="ball-wire" data-ball-wire viewBox="0 0 500 500" aria-hidden="true"></svg><div class="ball-scene" data-ball-scene>{projects.map((p,i)=><a class="ball-project" href={`/work/${p.data.slug}/`} style={`--longitude:${i*120}deg;--latitude:0deg`}><span>{p.data.title}</span><small>{p.data.title==='SPECTRE'?'Security tooling':p.data.title==='Applyer'?'Job applications':'Logistics platform'}</small><span class="ball-project-arrow" aria-hidden="true">↗</span></a>)}</div></div><div class="ball-caption"><span>Drag to spin · Select a project</span><button type="button" data-ball-reset>Reset view</button></div><nav class="ball-links" aria-label="Projects in the ball">{projects.map(p=><a href={`/work/${p.data.slug}/`}>{p.data.title} ↗</a>)}</nav></section>
