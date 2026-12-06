@@ -115,7 +115,7 @@ Free sources: **Unsplash** (Unsplash License: free for commercial use, no attrib
 
 **One treatment for all photos — the duotone.** Every stock photo is converted to ink-and-paper duotone (greyscale, then mapped to `ink` shadows and `paper` highlights). This is what stops free stock photos from looking like free stock photos: they become one consistent, printed-looking set. Do it once at build time (sharp) rather than with CSS filters, so it costs nothing at runtime.
 
-- **Art direction keywords:** architecture, concrete, shadows on walls, window light, paper texture, Copenhagen rooftops, empty desks, cables and server rooms, hands on keyboards (no faces).
+- **Art direction keywords:** architecture, concrete, shadows on walls, window light, paper texture, rooftops, empty desks, cables and server rooms, hands on keyboards (no faces).
 - **Project images** are real screenshots of the work, placed on a `paper-raised` mat with 24–40px padding — never floating, never with device mockups or drop shadows.
 - **Aspect ratios:** 4:5 for portrait tiles, 3:2 for project frames, 16:9 only for video.
 - **Formats:** AVIF with WebP fallback via Astro `<Image>` / `<Picture>`, explicit width and height, `loading="lazy"` for everything below the first screen, one `fetchpriority="high"` image at most.

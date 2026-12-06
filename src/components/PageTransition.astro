@@ -38,8 +38,20 @@
   const run = (el: Element, frames: Keyframe[], duration: number, delay = 0) =>
     el.animate(frames, { duration, delay, easing: ease, fill: 'both' }).finished;
 
+  /* Names for same-page jumps, keyed by the target id. */
+  const hashNames: Record<string, { name: string; jp: string }> = {
+    work: { name: 'Work', jp: '仕事' },
+    services: { name: 'Services', jp: '仕組' },
+    experiments: { name: 'Lab', jp: '実験' },
+    about: { name: 'About', jp: '経歴' },
+    contact: { name: 'Contact', jp: '連絡' },
+    colophon: { name: 'Colophon', jp: '奥付' },
+    faq: { name: 'FAQ', jp: '質問' },
+  };
+
   async function cover(to: URL) {
-    const r = routeName(to.pathname);
+    const id = decodeURIComponent(to.hash.slice(1));
+    const r = (id && hashNames[id]) || routeName(to.pathname);
     nameEl.textContent = r.name;
     jpEl.textContent = r.jp;
     root.classList.add('on');
@@ -86,6 +98,42 @@
     };
   });
   document.addEventListener('astro:page-load', () => void reveal());
+
+  /*
+   * Links that stay on the same page (the logo on the homepage, "/#work" from the homepage,
+   * footer links, "Back to top") get the same cover → jump → reveal. Runs in the capture
+   * phase so the router never sees the click.
+   */
+  let jumping = false;
+  document.addEventListener('click', async (e) => {
+    if (jumping || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || motion.off) return;
+    const a = (e.target as Element | null)?.closest('a');
+    if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-no-cover')) return;
+    const raw = a.getAttribute('href') || '';
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname || /\.[a-z0-9]+$/i.test(url.pathname)) return;
+    const inChrome = a.closest('.site-head, .foot, .menu-sheet');
+    if (raw.startsWith('#') && !inChrome) return;
+    const id = decodeURIComponent(url.hash.slice(1));
+    const target = id && id !== 'top' ? document.getElementById(id) : null;
+    if (id && id !== 'top' && !target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    jumping = true;
+    try {
+      await cover(url);
+      if (url.href !== location.href) history.pushState(history.state, '', url.href);
+      const html = document.documentElement;
+      const prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      if (target) target.scrollIntoView({ block: 'start' });
+      else window.scrollTo(0, 0);
+      html.style.scrollBehavior = prev;
+      await reveal();
+    } finally {
+      jumping = false;
+    }
+  }, true);
 </script>
 
 <style>

@@ -9,7 +9,8 @@ export function mountRipple(root: HTMLElement): () => void {
   const video = root.querySelector<HTMLVideoElement>('video');
   const img = root.querySelector<HTMLImageElement>('img');
   const canvas = root.querySelector<HTMLCanvasElement>('canvas');
-  if (!canvas || !img) return () => {};
+  if (!canvas || !img || root.dataset.rippleOn) return () => {};
+  root.dataset.rippleOn = '1';
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   const off = document.createElement('canvas');
   const octx = off.getContext('2d', { willReadFrequently: true })!;
@@ -130,6 +131,7 @@ export function mountRipple(root: HTMLElement): () => void {
   root.addEventListener('pointerdown', onDown);
 
   return () => {
+    delete root.dataset.rippleOn;
     dead = true;
     cancelAnimationFrame(raf);
     ro.disconnect();

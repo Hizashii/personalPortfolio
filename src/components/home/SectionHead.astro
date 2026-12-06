@@ -18,7 +18,7 @@ const lines = title.split('|');
     <slot name="action" />
   </div>
   <p class="label sec-label"><span data-scramble>{label}</span>{kanji && <span class="kanji" aria-hidden="true"> · {kanji}</span>}</p>
-  <h2 class="h-wide sec-title" id={id} data-reveal>
+  <h2 class="h-wide sec-title" id={id} data-reveal data-hop-letters>
     {lines.map((line) => <span class="mask"><span>{line}</span></span>)}
   </h2>
   {intro && <p class="sec-intro fade-up" data-reveal>{intro}</p>}
