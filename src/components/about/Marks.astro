@@ -32,19 +32,22 @@ import { marks, terminal } from '../../data/about';
   <div class="row two wrap">
     <div class="copy">
       <p class="code label">// linux === home;<br />// $PATH = ['~/stack', '~/languages'];</p>
-      <h2 class="h-wide">Arch, Fedora, Omarchy.<br />All customised.</h2>
+      <h2 class="h-wide" data-hop-letters>Arch, Fedora, Omarchy.<br />All customised.</h2>
     </div>
+    <div class="term-wrap">
+    <canvas class="eq" data-eq aria-hidden="true"></canvas>
     <div class="term" data-term aria-label="Terminal summary">
       <div class="bar"><span></span><span></span><span></span><b class="label">~/lachezar</b></div>
       <pre class="screen" aria-hidden="true" data-term-screen></pre>
       <ol class="sr-only">{terminal.map((t) => <li>{t.cmd}: {t.out}</li>)}</ol>
       <script type="application/json" data-term-data set:html={JSON.stringify(terminal)} />
     </div>
+    </div>
   </div>
 </section>
 
 <script>
-  import { onPage, motion, afterTransition, sound } from '../../scripts/lib/core';
+  import { onPage, motion, afterTransition, sound, visibleLoop, sizeCanvas } from '../../scripts/lib/core';
   onPage(() => {
     const cleanups: (() => void)[] = [];
     /* Seal carousel: each change stamps a new seal onto the paper. */
@@ -72,6 +75,38 @@ import { marks, terminal } from '../../data/about';
       cleanups.push(() => { pb?.removeEventListener('click', prev); nb?.removeEventListener('click', next); stage.removeEventListener('keydown', onKey); });
     }
 
+    /* Equaliser bars behind the terminal, like the reference's music player. Typing kicks them. */
+    const eq = document.querySelector<HTMLCanvasElement>('[data-eq]');
+    let energy = 0.25;
+    const kick = (v: number) => { energy = Math.min(1.4, energy + v); };
+    if (eq) {
+      let ctx: CanvasRenderingContext2D, W = 0, H = 0;
+      const N = 56;
+      const level = new Float32Array(N);
+      const resize = () => { const r = eq.getBoundingClientRect(); W = r.width; H = r.height; ctx = sizeCanvas(eq, W, H); };
+      resize();
+      const ro = new ResizeObserver(resize); ro.observe(eq);
+      const red = getComputedStyle(document.documentElement).getPropertyValue('--seal-on-dark').trim() || '#D2493F';
+      const stop = visibleLoop(eq, (dt, t) => {
+        energy += (0.22 - energy) * Math.min(1, dt * 1.6);
+        ctx.clearRect(0, 0, W, H);
+        const bw = W / N;
+        ctx.fillStyle = red;
+        for (let i = 0; i < N; i++) {
+          const x = i / N;
+          const arch = Math.sin(Math.PI * x) ** 0.6;
+          const wave = 0.5 + 0.5 * Math.sin(t * 3.1 + i * 0.55) * Math.sin(t * 1.7 + i * 0.21);
+          const target = arch * (0.18 + energy * (0.35 + 0.65 * wave * Math.random() ** 0.4));
+          level[i] += (target - level[i]) * Math.min(1, dt * 9);
+          const h = level[i] * H;
+          ctx.globalAlpha = 0.16 + level[i] * 0.4;
+          ctx.fillRect(i * bw + bw * 0.25, H - h, bw * 0.5, h);
+        }
+        ctx.globalAlpha = 1;
+      });
+      cleanups.push(() => { stop(); ro.disconnect(); });
+    }
+
     /* Terminal types its commands once, when it scrolls into view. */
     const term = document.querySelector<HTMLElement>('[data-term]');
     const screen = term?.querySelector<HTMLElement>('[data-term-screen]');
@@ -94,6 +129,7 @@ import { marks, terminal } from '../../data/about';
         let k = 0;
         const step = () => {
           screen.textContent += tokens[k].text;
+          kick(tokens[k].text.length > 2 ? 1 : 0.45);
           k++;
           if (k < tokens.length) timer = window.setTimeout(step, tokens[k].wait);
         };
@@ -107,7 +143,7 @@ import { marks, terminal } from '../../data/about';
 </script>
 
 <style>
-  .marks { position: relative; z-index: 1; background: linear-gradient(180deg, #0f0e0b, #1f1c17 55%, #14120e); padding-block: clamp(80px, 9vw, 140px); display: grid; gap: clamp(90px, 10vw, 150px); }
+  .marks { position: relative; z-index: 1; overflow: hidden; background: linear-gradient(180deg, #0f0e0b, #1f1c17 55%, #14120e); padding-block: clamp(80px, 9vw, 140px); display: grid; gap: clamp(90px, 10vw, 150px); }
   .row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
   .one .code { grid-column: 1 / -1; }
   .code { margin: 0; font-size: 11px; line-height: 1.8; color: var(--on-band-muted); text-transform: none; }
@@ -131,7 +167,9 @@ import { marks, terminal } from '../../data/about';
   .copy h2 { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.08; }
   .copy p { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.65; color: #d6d2c8; }
   .copy p.label { font-size: 11px; color: var(--on-band-muted); }
-  .term { background: #0b0a08; border: 1px solid #34312b; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); }
+  .term-wrap { position: relative; }
+  .eq { position: absolute; left: -6%; right: -6%; bottom: 0; height: 150%; width: 112%; pointer-events: none; }
+  .term { position: relative; background: #0b0a08; border: 1px solid #34312b; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); }
   .bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #34312b; }
   .bar span { width: 9px; height: 9px; border-radius: 50%; background: #34312b; }
   .bar span:first-child { background: var(--seal-on-dark); }
@@ -141,6 +179,6 @@ import { marks, terminal } from '../../data/about';
   @keyframes blink { 50% { opacity: 0; } }
   @media (max-width: 900px) {
     .row { grid-template-columns: 1fr; }
-    .two .term { order: 2; }
+    .two .term-wrap { order: 2; }
   }
 </style>

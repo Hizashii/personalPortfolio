@@ -1,5 +1,7 @@
 import { onPage, motion, finePointer, cssVar, sizeCanvas, scramble, watchVisibility, afterTransition, sound } from './lib/core';
 import { shapes, drawShape } from './lib/wire';
+import { mountHop } from './lib/hop';
+import { mountRipple } from './ripple';
 
 /* ------------------------------------------------------------------ */
 /* Display panel: Animations + Readable mode (persisted per browser)   */
@@ -263,7 +265,16 @@ function menuSheet() {
   return () => { openBtn?.removeEventListener('click', open); closeBtn?.removeEventListener('click', close); };
 }
 
+/* Letters that hop away from the cursor, and water ripples on any [data-ripple] media. */
+function hopAndRipple() {
+  const offs = [
+    ...Array.from(document.querySelectorAll<HTMLElement>('[data-hop-letters]')).map(mountHop),
+    ...Array.from(document.querySelectorAll<HTMLElement>('[data-ripple]')).map(mountRipple),
+  ];
+  return () => offs.forEach((o) => o());
+}
+
 onPage(() => {
-  const cleanups = [displayPanel(), uiSound(), dotGrid(), cursorLabel(), scrollPill(), reveals(), sectionIcons(), menuSheet()];
+  const cleanups = [displayPanel(), hopAndRipple(), uiSound(), dotGrid(), cursorLabel(), scrollPill(), reveals(), sectionIcons(), menuSheet()];
   return () => cleanups.forEach((c) => c && c());
 });

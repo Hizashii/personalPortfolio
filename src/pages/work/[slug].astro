@@ -36,7 +36,7 @@ const captions = ['Document review within the application workflow.', 'Applicati
         <a class="btn-line no-arrow back" href="/#work">← All work</a>
         <p class="label">[Case study {pad(index + 1)}/{pad(total)}] <span class="kanji">作品</span></p>
       </div>
-      <h1 class="h-wide" data-reveal><span class="mask"><span>{p.title}</span></span></h1>
+      <h1 class="h-wide" data-reveal data-hop-letters><span class="mask"><span>{p.title}</span></span></h1>
       <p class="lead fade-up" data-reveal>{p.summary}</p>
       <ul class="meta label">
         <li>{p.role}</li>
@@ -82,7 +82,7 @@ const captions = ['Document review within the application workflow.', 'Applicati
             </div>
             <p class="label status" role="status" data-replay-status>Ready to replay.</p>
             <ol class="event-log" data-events><li>Start the replay to inspect request ordering.</li></ol>
-            <select data-location hidden aria-label="Sample location"><option value="all">All Denmark</option><option value="Copenhagen">Copenhagen</option></select>
+            <select data-location hidden aria-label="Sample location"><option value="all">All Denmark</option><option value="Aarhus">Aarhus</option></select>
             <p class="note">Sample data only. No production requests or personal information.</p>
           </section>
         )}

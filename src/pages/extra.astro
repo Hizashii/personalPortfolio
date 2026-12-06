@@ -8,7 +8,7 @@ import { contact } from '../data/site';
 const now = [
   { k: 'Finishing', v: "Professional Bachelor's in Web Development, January 2027" },
   { k: 'Learning', v: 'Danish, around A2 and climbing' },
-  { k: 'Moving', v: 'Esbjerg → Copenhagen, January 2027' },
+  { k: 'Based in', v: 'Esbjerg, Denmark' },
 ];
 
 const entries = [
@@ -33,7 +33,7 @@ const colophon = [
     <section class="head wrap" aria-labelledby="extra-title">
       <span class="icon-frame" aria-hidden="true"><canvas data-icon="flask"></canvas><span class="tl"></span><span class="br"></span></span>
       <p class="label"><span data-scramble>[Extra]</span> <span class="kanji">余白</span></p>
-      <h1 class="h-wide" id="extra-title" data-reveal><span class="mask"><span>The extra stuff</span></span></h1>
+      <h1 class="h-wide" id="extra-title" data-reveal data-hop-letters><span class="mask"><span>The extra stuff</span></span></h1>
       <p class="label muted">/* Things worth sharing, professional or otherwise. */</p>
       <dl class="now fade-up" data-reveal>
         <dt class="label">/* now */</dt>
@@ -45,8 +45,9 @@ const colophon = [
       {entries.map((e, i) => (
         <li class="entry fade-up" data-reveal style={`--i:${i}`}>
           <a href={e.href} class="row" data-cursor={e.cta}>
-            <span class="img">
+            <span class="img" data-ripple>
               <img src={e.img} alt="" loading={i < 2 ? 'eager' : 'lazy'} width="960" height="600" />
+              <canvas aria-hidden="true"></canvas>
               <span class="bars" aria-hidden="true"></span>
             </span>
             <span class="icon-frame small" aria-hidden="true"><canvas data-icon={e.icon}></canvas><span class="tl"></span><span class="br"></span></span>
@@ -61,7 +62,7 @@ const colophon = [
     <section class="colophon wrap" id="colophon" aria-labelledby="colophon-title">
       <div class="c-left">
         <p class="label"><span data-scramble>[Colophon]</span> <span class="kanji">奥付</span></p>
-        <h2 class="h-wide" id="colophon-title" data-reveal><span class="mask"><span>How this site</span></span><span class="mask"><span>is built</span></span></h2>
+        <h2 class="h-wide" id="colophon-title" data-reveal data-hop-letters><span class="mask"><span>How this site</span></span><span class="mask"><span>is built</span></span></h2>
         <p class="code label">// view-source is welcome</p>
       </div>
       <dl class="c-list">
@@ -90,6 +91,7 @@ const colophon = [
   .row { display: grid; grid-template-columns: minmax(0, 5fr) auto minmax(0, 4fr) auto; grid-template-rows: auto 1fr auto; column-gap: 18px; padding-block: 26px; text-decoration: none; color: var(--ink); }
   .img { grid-row: 1 / -1; position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--ink); }
   .img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease), filter 0.6s; filter: grayscale(0.35); }
+  .img canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
   .bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(142 27 27 / 0.55) 0 6px, transparent 6px 22px); mix-blend-mode: multiply; transform: translateY(101%); transition: transform 0.6s var(--ease); }
   .row:hover .img img { transform: scale(1.04); filter: none; }
   .row:hover .bars { transform: translateY(55%); }

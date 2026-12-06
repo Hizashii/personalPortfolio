@@ -147,3 +147,10 @@ main, .site-header, footer { position: relative; z-index: 1; }
 body.tone-dark { background: var(--ink); }
 .tone-dark .dot-grid { display: none; }
 .tone-dark .foot { background: var(--paper); color: var(--ink); }
+
+/* Hopping letters (scripts/lib/hop.ts) */
+.hop-word { display: inline-block; white-space: nowrap; }
+.hop-ch { display: inline-block; will-change: transform; }
+[data-hop-letters] { cursor: default; }
+.hop-live .mask, .hop-live.mask, [data-reveal].is-in .hop-live .mask { overflow: visible; }
+[data-reveal].is-in:has(.hop-live) .mask, [data-reveal].is-in.hop-live .mask { overflow: visible; }

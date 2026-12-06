@@ -5,7 +5,7 @@
 
 export const intro = {
   headline: ['I like building systems', 'that hold up, and explaining', 'how they work.'],
-  where: 'Based in Esbjerg, Denmark · Copenhagen from January 2027',
+  where: 'Based in Esbjerg, Denmark',
   columns: [
     'I started in technical support at Cisco and Microsoft: diagnosing enterprise environments, documenting what I found and explaining it to customers. Then I moved into development, first at Visma Creditro and now at Weblager.',
     "I'm finishing a Professional Bachelor's in Web Development in January 2027, after an AP degree in multimedia design. On this page: where I learned what I know, the languages I work in, and answers to the questions people usually ask first.",
@@ -29,7 +29,7 @@ export const languages = [
   { name: 'Japanese', level: 'Fluent', note: ', studied formally and used in Japan. I won an international public-speaking competition in it at 17.' },
   { name: 'Danish', level: 'A2', note: ' and climbing.' },
 ];
-export const languagesOutro = "Right now I'm finishing my degree, learning Danish and getting ready to move to Copenhagen.";
+export const languagesOutro = "Right now I'm finishing my degree and learning Danish.";
 
 /** Japanese details hidden around this site. */
 export const marks = [
@@ -50,7 +50,7 @@ export const faq = [
   { q: 'What kind of work do you do?', a: 'Full-stack web platforms, internal tools and integrations, from the database to the interface. I also help teams understand a system before they change it.' },
   { q: 'Which stack do you use?', a: 'TypeScript across the stack: Angular, Vue, React and Astro on the front; Node.js, NestJS, Fastify and Go behind them; PostgreSQL and Redis for data; Docker and Linux to run it.' },
   { q: 'Can you work in an existing codebase?', a: "Most of my work has been inside large existing systems: Weblager's Angular application and Visma Creditro's microservices. Reading code someone else wrote is a big part of the job." },
-  { q: 'Where are you based?', a: 'Esbjerg, Denmark. I move to Copenhagen in January 2027.' },
+  { q: 'Where are you based?', a: 'Esbjerg, Denmark.' },
   { q: 'Do you work in Danish?', a: 'I work in English. My Danish is around A2 and improving. I also speak Bulgarian, Polish and Japanese.' },
   { q: 'How do I reach you?', a: 'Use the contact form or email me directly. LinkedIn and GitHub are linked at the bottom of every page.' },
 ];
