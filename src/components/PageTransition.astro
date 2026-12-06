@@ -1,0 +1,111 @@
+---
+/**
+ * Full-screen page transition, persisted across navigations.
+ * Two columns wipe up in seal red, then ink; the destination's name and the seal light up
+ * on the ink card while the next page loads; then both layers lift away.
+ */
+---
+<div class="pt" data-pt aria-hidden="true" transition:persist="page-transition">
+  <div class="col a"><span class="layer l-seal"></span><span class="layer l-ink"></span></div>
+  <div class="col b"><span class="layer l-seal"></span><span class="layer l-ink"></span></div>
+  <div class="card" data-pt-card>
+    <span class="rail l"><span></span></span>
+    <span class="rail r"><span></span></span>
+    <p class="name" data-pt-name>Home</p>
+    <svg class="crest" data-pt-crest viewBox="0 0 96 124" aria-hidden="true">
+      <path d="M10 24V10h76v14" />
+      <path d="M10 98v14h30l8 8 8-8h30V98" />
+      <text x="48" y="61" text-anchor="middle" dominant-baseline="central">日差</text>
+    </svg>
+    <p class="jp" data-pt-jp>家</p>
+  </div>
+</div>
+
+<script>
+  import { motion, setTransitionBusy, sound } from '../scripts/lib/core';
+  import { routeName } from '../data/nav';
+
+  const root = document.querySelector<HTMLElement>('[data-pt]')!;
+  const nameEl = root.querySelector<HTMLElement>('[data-pt-name]')!;
+  const jpEl = root.querySelector<HTMLElement>('[data-pt-jp]')!;
+  const card = root.querySelector<HTMLElement>('[data-pt-card]')!;
+  const crest = root.querySelector<SVGElement>('[data-pt-crest]')!;
+  const cols = Array.from(root.querySelectorAll<HTMLElement>('.col'));
+  const ease = 'cubic-bezier(.7,0,.2,1)';
+  let covered = false;
+  let coveredAt = 0;
+
+  const run = (el: Element, frames: Keyframe[], duration: number, delay = 0) =>
+    el.animate(frames, { duration, delay, easing: ease, fill: 'both' }).finished;
+
+  async function cover(to: URL) {
+    const r = routeName(to.pathname);
+    nameEl.textContent = r.name;
+    jpEl.textContent = r.jp;
+    root.classList.add('on');
+    setTransitionBusy(true);
+    sound.play('swoosh');
+    const up = [{ transform: 'translateY(101%)' }, { transform: 'translateY(0)' }];
+    const jobs: Promise<unknown>[] = [];
+    cols.forEach((c, i) => {
+      jobs.push(run(c.querySelector('.l-seal')!, up, 480, i * 110));
+      jobs.push(run(c.querySelector('.l-ink')!, up, 480, 200 + i * 110));
+    });
+    jobs.push(run(card, [{ opacity: 0 }, { opacity: 1 }], 220, 560));
+    jobs.push(run(crest, [{ opacity: 0.25, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], 380, 640));
+    await Promise.all(jobs);
+    covered = true;
+    coveredAt = performance.now();
+  }
+
+  async function reveal() {
+    if (!covered) return;
+    covered = false;
+    // Hold the card long enough to read, even when the next page was already cached.
+    const wait = Math.max(0, 260 - (performance.now() - coveredAt));
+    await new Promise((r) => setTimeout(r, wait));
+    const off = [{ transform: 'translateY(0)' }, { transform: 'translateY(-101%)' }];
+    const jobs: Promise<unknown>[] = [run(card, [{ opacity: 1 }, { opacity: 0 }], 200)];
+    cols.forEach((c, i) => {
+      jobs.push(run(c.querySelector('.l-ink')!, off, 560, 120 + i * 110));
+      jobs.push(run(c.querySelector('.l-seal')!, off, 560, 260 + i * 110));
+    });
+    // Let the new page's reveals start while the cover is still lifting.
+    setTimeout(() => setTransitionBusy(false), 420);
+    await Promise.all(jobs);
+    root.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    root.classList.remove('on');
+  }
+
+  document.addEventListener('astro:before-preparation', (e) => {
+    const ev = e as unknown as { to: URL; from: URL; loader: () => Promise<void> };
+    if (motion.off || ev.to.pathname === ev.from.pathname) return;
+    const original = ev.loader;
+    ev.loader = async () => {
+      await Promise.all([cover(ev.to), original()]);
+    };
+  });
+  document.addEventListener('astro:page-load', () => void reveal());
+</script>
+
+<style>
+  .pt { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; visibility: hidden; }
+  .pt.on { visibility: visible; pointer-events: auto; cursor: progress; }
+  .col { position: relative; overflow: hidden; }
+  .layer { position: absolute; inset: 0; transform: translateY(101%); }
+  .layer.l-seal { background: var(--seal); }
+  .layer.l-ink { background: var(--ink); }
+  .card { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--paper); opacity: 0; }
+  .name { margin: 0; font: 500 clamp(18px, 2vw, 24px)/1 var(--font-sans); font-variation-settings: 'wdth' 118; text-transform: uppercase; letter-spacing: 0.04em; }
+  .crest { width: clamp(72px, 7vw, 96px); overflow: visible; }
+  .crest path { fill: none; stroke: var(--paper); stroke-width: 7; stroke-linejoin: miter; }
+  .crest text { fill: var(--paper); font: 800 30px/1 var(--font-jp); writing-mode: vertical-rl; letter-spacing: 2px; }
+  .jp { margin: 0; font: 600 13px/1 var(--font-jp); letter-spacing: 0.4em; color: var(--on-band-muted); }
+  /* Thin seal rails with a hanko-style half circle, standing in for the reference's pitch lines. */
+  .rail { position: absolute; top: 18%; bottom: 18%; width: 2px; background: var(--seal-on-dark); opacity: 0.8; }
+  .rail.l { left: clamp(16px, 4vw, 48px); }
+  .rail.r { right: clamp(16px, 4vw, 48px); }
+  .rail span { position: absolute; top: 50%; width: clamp(40px, 5vw, 70px); height: clamp(80px, 10vw, 140px); margin-top: calc(clamp(80px, 10vw, 140px) / -2); border: 2px solid var(--seal-on-dark); }
+  .rail.l span { left: 0; border-left: 0; border-radius: 0 999px 999px 0; }
+  .rail.r span { right: 0; border-right: 0; border-radius: 999px 0 0 999px; }
+</style>

@@ -1,0 +1,127 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Footer from '../components/Footer.astro';
+import NameMarquee from '../components/home/NameMarquee.astro';
+import { contact } from '../data/site';
+
+const now = [
+  { k: 'Finishing', v: "Professional Bachelor's in Web Development, January 2027" },
+  { k: 'Learning', v: 'Danish, around A2 and climbing' },
+  { k: 'Moving', v: 'Esbjerg → Copenhagen, January 2027' },
+];
+
+const entries = [
+  { cat: 'Notes', icon: 'layers', title: 'How this site is built', img: '/media/extra-colophon.webp', href: '#colophon', cta: 'Read below' },
+  { cat: 'Case study', icon: 'browser', title: 'SPECTRE: close the path, keep the access', img: '/media/spectre-poster.webp', href: '/work/spectre/', cta: 'View case study' },
+  { cat: 'Play', icon: 'ico', title: 'A go board you can play on', img: '/media/extra-goban.webp', href: '/lab/', cta: 'Open the Lab' },
+  { cat: 'Play', icon: 'seal', title: 'Make your own hanko seal', img: '/media/hanko-poster.webp', href: '/lab/#hanko', cta: 'Open the maker' },
+  { cat: 'Download', icon: 'card', title: 'My CV, as a PDF', img: '/media/extra-cv.webp', href: contact.cv, cta: 'Download' },
+];
+
+const colophon = [
+  { k: 'Framework', v: 'Astro and TypeScript. No UI framework; each interactive piece is a small script.' },
+  { k: 'Type', v: 'Archivo (its width axis does the stretching), IBM Plex Mono, and Shippori Mincho for the Japanese.' },
+  { k: 'Colour', v: 'Paper #ECEAE4, ink #16140F and one seal red, #8E1B1B. Nothing else.' },
+  { k: 'Motion', v: 'The temari, the globe, the go board and the dot grid are plain 2D canvas: no WebGL and no 3D library. Every loop pauses when it is off screen.' },
+  { k: 'Comfort', v: 'The panel on the right edge turns animations off, switches to a more readable type setting, and toggles the UI sounds. Your choice stays in this browser.' },
+];
+---
+<SiteLayout title="Extra — Lachezar Dimchov" description="Things worth sharing, professional or otherwise: notes, small tools, and how this site is built.">
+  <SiteNav />
+  <main id="main">
+    <section class="head wrap" aria-labelledby="extra-title">
+      <span class="icon-frame" aria-hidden="true"><canvas data-icon="flask"></canvas><span class="tl"></span><span class="br"></span></span>
+      <p class="label"><span data-scramble>[Extra]</span> <span class="kanji">余白</span></p>
+      <h1 class="h-wide" id="extra-title" data-reveal><span class="mask"><span>The extra stuff</span></span></h1>
+      <p class="label muted">/* Things worth sharing, professional or otherwise. */</p>
+      <dl class="now fade-up" data-reveal>
+        <dt class="label">/* now */</dt>
+        {now.map((n) => <div><dt class="label">{n.k}</dt><dd>{n.v}</dd></div>)}
+      </dl>
+    </section>
+
+    <ol class="entries wrap">
+      {entries.map((e, i) => (
+        <li class="entry fade-up" data-reveal style={`--i:${i}`}>
+          <a href={e.href} class="row" data-cursor={e.cta}>
+            <span class="img">
+              <img src={e.img} alt="" loading={i < 2 ? 'eager' : 'lazy'} width="960" height="600" />
+              <span class="bars" aria-hidden="true"></span>
+            </span>
+            <span class="icon-frame small" aria-hidden="true"><canvas data-icon={e.icon}></canvas><span class="tl"></span><span class="br"></span></span>
+            <span class="cat label">{e.cat}</span>
+            <span class="tt h-wide">{e.title}</span>
+            <span class="cta label">[ {e.cta} ]</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    <section class="colophon wrap" id="colophon" aria-labelledby="colophon-title">
+      <div class="c-left">
+        <p class="label"><span data-scramble>[Colophon]</span> <span class="kanji">奥付</span></p>
+        <h2 class="h-wide" id="colophon-title" data-reveal><span class="mask"><span>How this site</span></span><span class="mask"><span>is built</span></span></h2>
+        <p class="code label">// view-source is welcome</p>
+      </div>
+      <dl class="c-list">
+        {colophon.map((c) => <div class="fade-up" data-reveal><dt class="label">{c.k}</dt><dd>{c.v}</dd></div>)}
+      </dl>
+    </section>
+    <NameMarquee />
+  </main>
+  <Footer />
+</SiteLayout>
+
+<style>
+  .head { display: grid; gap: 16px; justify-items: start; padding-block: clamp(24px, 4vw, 56px) clamp(40px, 5vw, 70px); }
+  .head .label { margin: 0; }
+  h1 { font-size: clamp(40px, 6vw, 92px); }
+  .muted { color: var(--ink-muted); }
+  .now { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 10px clamp(16px, 3vw, 40px); width: 100%; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--seal); }
+  .now > dt { color: var(--seal); }
+  .now div { display: grid; gap: 6px; }
+  .now div dt { color: var(--ink-muted); font-size: 10px; }
+  .now dd { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  .entries { list-style: none; margin-block: 0; padding-bottom: clamp(60px, 8vw, 120px); }
+  .entry { border-top: 1px solid var(--hairline); }
+  .entry:last-child { border-bottom: 1px solid var(--hairline); }
+  .row { display: grid; grid-template-columns: minmax(0, 5fr) auto minmax(0, 4fr) auto; grid-template-rows: auto 1fr auto; column-gap: 18px; padding-block: 26px; text-decoration: none; color: var(--ink); }
+  .img { grid-row: 1 / -1; position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: var(--ink); }
+  .img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease), filter 0.6s; filter: grayscale(0.35); }
+  .bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(142 27 27 / 0.55) 0 6px, transparent 6px 22px); mix-blend-mode: multiply; transform: translateY(101%); transition: transform 0.6s var(--ease); }
+  .row:hover .img img { transform: scale(1.04); filter: none; }
+  .row:hover .bars { transform: translateY(55%); }
+  .small { width: 44px; height: 44px; grid-column: 2; grid-row: 1; }
+  .small canvas { inset: 2px; width: 40px; height: 40px; }
+  .cat { grid-column: 4; grid-row: 1; justify-self: end; transition: color var(--t-fast); }
+  .tt { grid-column: 2 / 4; grid-row: 3; align-self: end; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.1; transition: color var(--t-fast), transform 0.4s var(--ease); }
+  .cta { grid-column: 4; grid-row: 3; align-self: end; justify-self: end; white-space: nowrap; transition: color var(--t-fast); }
+  .row:hover .tt, .row:hover .cta, .row:hover .cat { color: var(--seal); }
+  .row:hover .tt { transform: translateX(6px); }
+  .entry:has(.row:hover) { border-top-color: var(--seal); }
+  .entries .entry { transition-delay: calc(var(--i) * 60ms); }
+
+  .colophon { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 100px); padding-block: clamp(60px, 8vw, 120px); border-top: 1px solid var(--hairline); scroll-margin-top: 40px; }
+  .c-left { display: grid; gap: 16px; align-content: start; }
+  .c-left .label { margin: 0; }
+  .c-left h2 { font-size: clamp(30px, 3.4vw, 52px); }
+  .code { color: var(--ink-muted); text-transform: none; }
+  .c-list { margin: 0; display: grid; }
+  .c-list div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; padding-block: 18px; border-bottom: 1px solid var(--hairline); }
+  .c-list dt { color: var(--seal); }
+  .c-list dd { margin: 0; font-size: 15px; line-height: 1.6; }
+
+  @media (max-width: 900px) {
+    .now { grid-template-columns: 1fr; }
+    .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto auto; row-gap: 14px; }
+    .img { grid-column: 1 / -1; grid-row: 1; }
+    .small { grid-column: 1; grid-row: 2; }
+    .cat { grid-column: 3; grid-row: 2; align-self: center; }
+    .tt { grid-column: 1 / -1; grid-row: 3; }
+    .cta { grid-column: 1 / -1; grid-row: 4; justify-self: start; }
+    .colophon { grid-template-columns: 1fr; }
+    .c-list div { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>

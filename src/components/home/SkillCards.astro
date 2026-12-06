@@ -1,5 +1,7 @@
 ---
 import { skills } from '../../data/showcase';
+interface Props { more?: boolean }
+const { more = true } = Astro.props;
 const slices = Array.from({ length: 8 }, (_, i) => i);
 ---
 <section class="skills" aria-labelledby="skills-title">
@@ -13,7 +15,7 @@ const slices = Array.from({ length: 8 }, (_, i) => i);
         <span class="mask"><span>!skills</span></span>
       </h2>
       <p class="small">Things I'm good at, and some I'm still working on. Not all of them are work.</p>
-      <a class="btn-line" href="#about">View more about me</a>
+      {more && <a class="btn-line" href="/about/">View more about me</a>}
     </div>
 
     <div class="deck-wrap">

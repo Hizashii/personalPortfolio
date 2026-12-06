@@ -1,0 +1,111 @@
+---
+import { learned } from '../../data/about';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class="learned" aria-labelledby="learned-title">
+  <div class="left">
+    <span class="icon-frame" aria-hidden="true"><canvas data-icon="ico"></canvas><span class="tl"></span><span class="br"></span></span>
+    <h2 class="h-wide" id="learned-title" data-reveal><span class="mask"><span>Where I</span></span><span class="mask"><span>learned it</span></span></h2>
+    <p class="small">Four teams and a school. Two of the teams were support desks, and they taught me as much as the code did.</p>
+    <p class="label hint">Swipe to view more →</p>
+  </div>
+  <div class="right" data-learned tabindex="0" aria-roledescription="carousel" aria-label="Where I learned it. Use the arrow keys to move.">
+    {learned.map((l, i) => (
+      <article class:list={['slide', { on: i === 0 }]} data-slide aria-hidden={i === 0 ? 'false' : 'true'} aria-label={`${i + 1} of ${learned.length}: ${l.org}`}>
+        <div class="visual">
+          <span class="num" aria-hidden="true">{pad(i + 1)}</span>
+          <div class="tile" aria-hidden="true">
+            <svg viewBox="0 0 200 200" class="stitch"><circle cx="100" cy="100" r="88" /><path d="M12 100h176M100 12v176M38 38l124 124M162 38 38 162" /></svg>
+            <span class="kanji big">{l.kanji}</span>
+            <span class="gloss label">{l.gloss}</span>
+          </div>
+        </div>
+        <div class="text">
+          <h3 class="h-wide">{l.org}</h3>
+          <p class="label role">{l.role}</p>
+          <p class="detail">{l.detail}</p>
+        </div>
+      </article>
+    ))}
+    <div class="controls">
+      <span class="label count"><span data-count>01</span> / {pad(learned.length)}</span>
+      <button class="btn-square" type="button" data-prev aria-label="Previous"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1 3 7l7 6z" fill="currentColor" /></svg></button>
+      <button class="btn-square" type="button" data-next aria-label="Next"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m4 1 7 6-7 6z" fill="currentColor" /></svg></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage, scramble, sound } from '../../scripts/lib/core';
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('[data-learned]');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    let i = 0;
+    const go = (n: number) => {
+      const next = (n + slides.length) % slides.length;
+      if (next === i) return;
+      slides[i].classList.remove('on');
+      slides[i].setAttribute('aria-hidden', 'true');
+      i = next;
+      slides[i].classList.add('on');
+      slides[i].setAttribute('aria-hidden', 'false');
+      scramble(count, String(i + 1).padStart(2, '0'), 300);
+      sound.play('click');
+    };
+    const prev = () => go(i - 1), next = () => go(i + 1);
+    const pb = root.querySelector('[data-prev]'), nb = root.querySelector('[data-next]');
+    pb?.addEventListener('click', prev);
+    nb?.addEventListener('click', next);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowRight') next(); };
+    root.addEventListener('keydown', onKey);
+    let sx = 0, sy = 0;
+    const down = (e: PointerEvent) => { sx = e.clientX; sy = e.clientY; };
+    const up = (e: PointerEvent) => {
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - sy)) (dx < 0 ? next : prev)();
+    };
+    root.addEventListener('pointerdown', down);
+    root.addEventListener('pointerup', up);
+    return () => {
+      pb?.removeEventListener('click', prev); nb?.removeEventListener('click', next);
+      root.removeEventListener('keydown', onKey); root.removeEventListener('pointerdown', down); root.removeEventListener('pointerup', up);
+    };
+  });
+</script>
+
+<style>
+  .learned { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); border-block: 1px solid var(--hairline); background: var(--paper); }
+  .left { display: grid; gap: 22px; align-content: center; justify-items: start; padding: clamp(40px, 6vw, 90px) clamp(16px, 3vw, 40px); border-right: 1px solid var(--hairline); }
+  h2 { font-size: clamp(30px, 3.4vw, 52px); }
+  .small { margin: 0; max-width: 40ch; font-size: 14px; line-height: 1.6; }
+  .hint { margin: 0; color: var(--ink-muted); font-size: 11px; }
+  .right { position: relative; display: grid; padding: clamp(40px, 6vw, 90px) clamp(16px, 3vw, 40px) 90px; overflow: hidden; touch-action: pan-y; outline: none; }
+  .slide { grid-area: 1 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: center; pointer-events: none; }
+  .slide.on { pointer-events: auto; }
+  .visual { position: relative; display: flex; align-items: flex-end; }
+  .num { position: relative; z-index: 2; margin-right: -0.12em; font: 800 clamp(90px, 11vw, 170px)/0.8 var(--font-mono); letter-spacing: -0.06em; color: var(--ink); -webkit-text-stroke: 0; transition: transform 0.7s var(--ease), opacity 0.5s; }
+  .tile { position: relative; width: clamp(170px, 18vw, 260px); aspect-ratio: 1; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #34302a, var(--ink) 70%); color: var(--paper); overflow: hidden; clip-path: inset(0 0 0 0); transition: clip-path 0.8s var(--ease); }
+  .stitch { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(236 234 228 / 0.12); stroke-width: 1; transition: transform 1.6s var(--ease); }
+  .big { position: relative; font-size: clamp(90px, 10vw, 150px); line-height: 1; letter-spacing: 0; transition: transform 0.9s var(--ease), opacity 0.6s; }
+  .gloss { position: absolute; left: 12px; bottom: 10px; font-size: 9px; color: var(--on-band-muted); text-transform: none; }
+  .text { display: grid; gap: 12px; align-content: center; transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+  h3 { font-size: clamp(22px, 2.2vw, 34px); }
+  .role { margin: 0; color: var(--seal); }
+  .detail { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.65; }
+  .slide:not(.on) .num { opacity: 0; transform: translateY(30%); }
+  .slide:not(.on) .tile { clip-path: inset(0 0 0 100%); }
+  .slide:not(.on) .big { opacity: 0; transform: scale(1.3) rotate(-8deg); }
+  .slide:not(.on) .stitch { transform: rotate(-60deg); }
+  .slide:not(.on) .text { opacity: 0; transform: translateY(16px); }
+  .slide.on .text { transition-delay: 0.15s; }
+  .slide.on .big { transition-delay: 0.2s; }
+  .controls { position: absolute; right: clamp(16px, 3vw, 40px); bottom: 28px; display: flex; align-items: center; gap: 8px; }
+  .count { margin-right: 10px; }
+  @media (max-width: 900px) {
+    .learned { grid-template-columns: 1fr; }
+    .left { border-right: 0; border-bottom: 1px solid var(--hairline); }
+    .slide { grid-template-columns: 1fr; }
+  }
+</style>

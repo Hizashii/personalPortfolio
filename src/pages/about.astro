@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import Footer from '../components/Footer.astro';
+import Intro from '../components/about/Intro.astro';
+import Learned from '../components/about/Learned.astro';
+import Languages from '../components/about/Languages.astro';
+import SkillCards from '../components/home/SkillCards.astro';
+import Marks from '../components/about/Marks.astro';
+import Faq from '../components/about/Faq.astro';
+import NameMarquee from '../components/home/NameMarquee.astro';
+---
+<SiteLayout title="About — Lachezar Dimchov" description="Where I learned what I know, the languages I work in, and answers to the questions people ask first.">
+  <SiteNav />
+  <main id="main">
+    <Intro />
+    <Learned />
+    <Languages />
+    <SkillCards more={false} />
+    <Marks />
+    <Faq />
+    <NameMarquee />
+  </main>
+  <Footer />
+</SiteLayout>

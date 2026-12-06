@@ -127,3 +127,76 @@ export function scramble(el: HTMLElement, text: string, duration = 420): () => v
   raf = requestAnimationFrame(step);
   return () => cancelAnimationFrame(raf);
 }
+
+/* ------------------------------------------------------------------ */
+/* Page transition state: reveals wait until the cover has lifted.     */
+/* ------------------------------------------------------------------ */
+let transitionBusy = false;
+const transitionWaiters: (() => void)[] = [];
+
+export function setTransitionBusy(busy: boolean): void {
+  transitionBusy = busy;
+  if (!busy) transitionWaiters.splice(0).forEach((fn) => fn());
+}
+
+/** Runs `fn` now, or as soon as the page-transition cover starts lifting. */
+export function afterTransition(fn: () => void): void {
+  if (transitionBusy) transitionWaiters.push(fn);
+  else fn();
+}
+
+/* ------------------------------------------------------------------ */
+/* UI sound: off by default, synthesised with WebAudio (no files).      */
+/* ------------------------------------------------------------------ */
+let audio: AudioContext | null = null;
+let lastTick = 0;
+const soundKey = 'portfolio-sound';
+
+export const sound = {
+  get on(): boolean {
+    try { return localStorage.getItem(soundKey) === 'on'; } catch { return false; }
+  },
+  set on(v: boolean) {
+    try { localStorage.setItem(soundKey, v ? 'on' : 'off'); } catch {}
+  },
+  /** tick: hover. click: press. stone: go stone. swoosh: page transition. */
+  play(kind: 'tick' | 'click' | 'stone' | 'swoosh' = 'tick'): void {
+    if (!sound.on) return;
+    const now = performance.now();
+    if (kind === 'tick' && now - lastTick < 70) return;
+    lastTick = now;
+    try {
+      audio ||= new AudioContext();
+      if (audio.state === 'suspended') void audio.resume();
+      const t = audio.currentTime;
+      const gain = audio.createGain();
+      gain.connect(audio.destination);
+      if (kind === 'swoosh') {
+        const len = Math.floor(audio.sampleRate * 0.45);
+        const buf = audio.createBuffer(1, len, audio.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        const src = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(400, t);
+        filter.frequency.exponentialRampToValueAtTime(2400, t + 0.4);
+        src.buffer = buf;
+        src.connect(filter).connect(gain);
+        gain.gain.value = 0.05;
+        src.start(t);
+        return;
+      }
+      const osc = audio.createOscillator();
+      const spec = { tick: [1800, 0.018, 0.025], click: [620, 0.05, 0.06], stone: [190, 0.09, 0.16] }[kind];
+      osc.type = kind === 'stone' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(spec[0], t);
+      if (kind !== 'tick') osc.frequency.exponentialRampToValueAtTime(spec[0] * 0.55, t + spec[2]);
+      gain.gain.setValueAtTime(spec[1], t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + spec[2]);
+      osc.connect(gain);
+      osc.start(t);
+      osc.stop(t + spec[2] + 0.02);
+    } catch {}
+  },
+};

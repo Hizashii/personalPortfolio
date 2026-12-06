@@ -1,7 +1,6 @@
 ---
 import MediaFrame from './MediaFrame.astro';
 import { experiments } from '../../data/showcase';
-import { contact } from '../../data/site';
 const n = experiments.length;
 ---
 <section class="exp" id="experiments" data-band aria-labelledby="exp-title">
@@ -76,7 +75,7 @@ const n = experiments.length;
       <p class="desc" data-desc>{experiments[0].summary}</p>
     </div>
 
-    <a class="btn-line more" href={contact.github}>View all experiments</a>
+    <a class="btn-line more" href="/lab/">View all experiments</a>
   </div>
 </section>
 
@@ -86,7 +85,7 @@ const n = experiments.length;
   import { experiments } from '../../data/showcase';
 
   onPage(() => {
-    const root = document.querySelector<HTMLElement>('.exp');
+    const root = document.querySelector<HTMLElement>('section#experiments');
     if (!root) return;
     const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
     const minis = Array.from(root.querySelectorAll<HTMLElement>('[data-mini]'));

@@ -1,0 +1,146 @@
+---
+import { marks, terminal } from '../../data/about';
+---
+<section class="marks" data-band aria-label="Japanese details and my setup">
+  <div class="row one wrap">
+    <p class="code label">const hizashi = '日差し'; <span class="dim">// sunlight</span><br />details.filter((d) =&gt; d.lang === 'ja');</p>
+    <div class="stage" data-marks tabindex="0" aria-roledescription="carousel" aria-label="Japanese details on this site. Use the arrow keys to move.">
+      <div class="paper" aria-hidden="true">
+        {marks.map((m, i) => (
+          <span class:list={['stamp-seal', { on: i === 0 }]} data-seal data-kanji={m.kanji} data-reading={m.reading}>
+            <span class="kanji">{m.kanji}</span>
+          </span>
+        ))}
+      </div>
+      <div class="foot label">
+        <span data-mark-reading>{marks[0].kanji} — {marks[0].reading}</span>
+        <span class="nav"><span data-mark-count>1/{marks.length}</span>
+          <button type="button" data-prev aria-label="Previous">◀</button><button type="button" data-next aria-label="Next">▶</button></span>
+      </div>
+    </div>
+    <div class="copy" aria-live="polite">
+      {marks.map((m, i) => (
+        <div class:list={['mark-copy', { on: i === 0 }]} data-mark-copy aria-hidden={i === 0 ? 'false' : 'true'}>
+          <h2 class="h-wide">{m.title}</h2>
+          <p>{m.body}</p>
+        </div>
+      ))}
+      <a class="btn-line" href="/lab/">See the go board</a>
+    </div>
+  </div>
+
+  <div class="row two wrap">
+    <div class="copy">
+      <p class="code label">// linux === home;<br />// $PATH = ['~/stack', '~/languages'];</p>
+      <h2 class="h-wide">Arch, Fedora, Omarchy.<br />All customised.</h2>
+    </div>
+    <div class="term" data-term aria-label="Terminal summary">
+      <div class="bar"><span></span><span></span><span></span><b class="label">~/lachezar</b></div>
+      <pre class="screen" aria-hidden="true" data-term-screen></pre>
+      <ol class="sr-only">{terminal.map((t) => <li>{t.cmd}: {t.out}</li>)}</ol>
+      <script type="application/json" data-term-data set:html={JSON.stringify(terminal)} />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { onPage, motion, afterTransition, sound } from '../../scripts/lib/core';
+  onPage(() => {
+    const cleanups: (() => void)[] = [];
+    /* Seal carousel: each change stamps a new seal onto the paper. */
+    const stage = document.querySelector<HTMLElement>('[data-marks]');
+    if (stage) {
+      const seals = Array.from(stage.querySelectorAll<HTMLElement>('[data-seal]'));
+      const copies = Array.from(document.querySelectorAll<HTMLElement>('[data-mark-copy]'));
+      const reading = stage.querySelector<HTMLElement>('[data-mark-reading]')!;
+      const count = stage.querySelector<HTMLElement>('[data-mark-count]')!;
+      let i = 0;
+      const go = (n: number) => {
+        const next = (n + seals.length) % seals.length;
+        seals[i].classList.remove('on'); copies[i].classList.remove('on'); copies[i].setAttribute('aria-hidden', 'true');
+        i = next;
+        seals[i].classList.add('on'); copies[i].classList.add('on'); copies[i].setAttribute('aria-hidden', 'false');
+        reading.textContent = `${seals[i].dataset.kanji} — ${seals[i].dataset.reading}`;
+        count.textContent = `${i + 1}/${seals.length}`;
+        sound.play('stone');
+      };
+      const prev = () => go(i - 1), next = () => go(i + 1);
+      const pb = stage.querySelector('[data-prev]'), nb = stage.querySelector('[data-next]');
+      pb?.addEventListener('click', prev); nb?.addEventListener('click', next);
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') prev(); if (e.key === 'ArrowRight') next(); };
+      stage.addEventListener('keydown', onKey);
+      cleanups.push(() => { pb?.removeEventListener('click', prev); nb?.removeEventListener('click', next); stage.removeEventListener('keydown', onKey); });
+    }
+
+    /* Terminal types its commands once, when it scrolls into view. */
+    const term = document.querySelector<HTMLElement>('[data-term]');
+    const screen = term?.querySelector<HTMLElement>('[data-term-screen]');
+    const raw = term?.querySelector('[data-term-data]')?.textContent;
+    if (term && screen && raw) {
+      const lines: { cmd: string; out: string }[] = JSON.parse(raw);
+      const tokens: { text: string; wait: number }[] = [];
+      lines.forEach((l) => {
+        tokens.push({ text: '$ ', wait: 220 });
+        Array.from(l.cmd).forEach((ch) => tokens.push({ text: ch, wait: 40 + Math.random() * 60 }));
+        tokens.push({ text: `\n${l.out}\n`, wait: 300 });
+      });
+      tokens.push({ text: '$ ', wait: 240 });
+      const full = tokens.map((t) => t.text).join('');
+      let timer = 0;
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        if (motion.off) { screen.textContent = full; return; }
+        let k = 0;
+        const step = () => {
+          screen.textContent += tokens[k].text;
+          k++;
+          if (k < tokens.length) timer = window.setTimeout(step, tokens[k].wait);
+        };
+        timer = window.setTimeout(step, 300);
+      }, { threshold: 0.4 });
+      afterTransition(() => io.observe(term));
+      cleanups.push(() => { io.disconnect(); clearTimeout(timer); });
+    }
+    return () => cleanups.forEach((c) => c());
+  });
+</script>
+
+<style>
+  .marks { position: relative; z-index: 1; background: linear-gradient(180deg, #0f0e0b, #1f1c17 55%, #14120e); padding-block: clamp(80px, 9vw, 140px); display: grid; gap: clamp(90px, 10vw, 150px); }
+  .row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 100px); align-items: center; }
+  .one .code { grid-column: 1 / -1; }
+  .code { margin: 0; font-size: 11px; line-height: 1.8; color: var(--on-band-muted); text-transform: none; }
+  .dim { color: #6f6a60; }
+  .stage { outline: none; display: grid; gap: 14px; }
+  .paper { position: relative; aspect-ratio: 16 / 10; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
+  .paper::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 40%, rgb(22 20 15 / 0.08)); }
+  .stamp-seal { grid-area: 1 / 1; position: relative; display: grid; place-items: center; width: clamp(150px, 16vw, 230px); aspect-ratio: 1; background: var(--seal); border-radius: 10px; box-shadow: inset 0 0 0 8px var(--seal), inset 0 0 0 11px var(--paper); color: var(--paper); opacity: 0; transform: scale(1.5) rotate(-12deg); transition: opacity 0.18s, transform 0.4s cubic-bezier(.3, 1.6, .5, 1); }
+  .stamp-seal.on { opacity: 1; transform: scale(1) rotate(-4deg); }
+  .stamp-seal .kanji { font-size: clamp(40px, 4.6vw, 66px); font-weight: 800; letter-spacing: 0; writing-mode: vertical-rl; line-height: 1; }
+  .stamp-seal::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: radial-gradient(circle at 30% 70%, rgb(236 234 228 / 0.18) 0 6%, transparent 7%), radial-gradient(circle at 75% 25%, rgb(236 234 228 / 0.14) 0 4%, transparent 5%); mix-blend-mode: screen; }
+  .foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .nav { display: flex; gap: 6px; align-items: center; }
+  .nav button { min-width: 32px; min-height: 32px; border: 0; background: none; color: var(--paper); cursor: pointer; font-size: 12px; }
+  .nav button:hover { color: var(--seal-on-dark); }
+  .copy { display: grid; gap: 20px; justify-items: start; }
+  .one .copy { grid-template-areas: 'c' 'btn'; }
+  .mark-copy { grid-area: c; display: grid; gap: 16px; transition: opacity 0.45s var(--ease), transform 0.55s var(--ease); }
+  .mark-copy:not(.on) { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .one .btn-line { grid-area: btn; }
+  .copy h2 { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.08; }
+  .copy p { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.65; color: #d6d2c8; }
+  .copy p.label { font-size: 11px; color: var(--on-band-muted); }
+  .term { background: #0b0a08; border: 1px solid #34312b; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); }
+  .bar { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #34312b; }
+  .bar span { width: 9px; height: 9px; border-radius: 50%; background: #34312b; }
+  .bar span:first-child { background: var(--seal-on-dark); }
+  .bar b { margin-left: auto; font-size: 10px; font-weight: 500; color: var(--on-band-muted); }
+  .screen { margin: 0; min-height: 15.5em; padding: 18px 18px 22px; font: 500 13px/1.75 var(--font-mono); color: var(--paper); white-space: pre-wrap; word-break: break-word; }
+  .screen::after { content: ''; display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.2em; background: var(--seal-on-dark); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (max-width: 900px) {
+    .row { grid-template-columns: 1fr; }
+    .two .term { order: 2; }
+  }
+</style>
