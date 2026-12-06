@@ -1,6 +1,7 @@
 export {};
 function initialize(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll<HTMLButtonElement>('[data-experiment-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-experiment-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));document.querySelectorAll<HTMLElement>('[data-experiment-tags]').forEach(tile=>tile.hidden=button.dataset.experimentFilter!=='All'&&!tile.dataset.experimentTags?.includes(button.dataset.experimentFilter??''));}));
  const dialog=document.querySelector<HTMLDialogElement>('.menu-sheet');
  document.querySelector('[data-menu-open]')?.addEventListener('click',()=>dialog?.showModal());
  document.querySelector('[data-menu-close]')?.addEventListener('click',()=>dialog?.close());
