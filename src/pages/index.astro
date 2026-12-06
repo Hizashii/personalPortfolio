@@ -1,17 +1,37 @@
 ---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
 import Hero from '../components/hero/Hero.astro';
+import Projects from '../components/home/Projects.astro';
 import SystemMap from '../components/SystemMap.astro';
-import '../styles/sections.css';
-import SiteLayout from '../layouts/SiteLayout.astro';import SiteNav from '../components/SiteNav.astro';import Footer from '../components/Footer.astro';import ProjectVisual from '../components/ProjectVisual.astro';import {getCollection} from 'astro:content';import {contact} from '../data/site';import {experience} from '../data/experience';
-import {toolbox} from '../data/toolbox';
-import {Picture} from 'astro:assets';import portrait from '../assets/projects/portrait.png';
-const projects=(await getCollection('projects')).sort((a,b)=>a.data.order-b.data.order);const experiments=(await getCollection('experiments')).sort((a,b)=>a.data.order-b.data.order);
+import ExperimentsOrbit from '../components/home/ExperimentsOrbit.astro';
+import SkillCards from '../components/home/SkillCards.astro';
+import About from '../components/home/About.astro';
+import PlacesGlobe from '../components/home/PlacesGlobe.astro';
+import NameMarquee from '../components/home/NameMarquee.astro';
+import Footer from '../components/Footer.astro';
+import { contact } from '../data/site';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Lachezar Dimchov',
+  jobTitle: 'Full-stack engineer and consultant',
+  sameAs: [contact.github, contact.linkedin],
+};
 ---
-<SiteLayout><SiteNav/><main id="main"><script type="application/ld+json" set:html={JSON.stringify({"@context":"https://schema.org","@type":"Person",name:"Lachezar Dimchov",jobTitle:"Full-stack engineer and consultant",sameAs:[contact.github,contact.linkedin]})}/>
-<Hero />
-<div class="marquee" aria-hidden="true"><div class="marquee-track">{[0,1].map(()=><span>Full-stack development / Technical consulting / Internal tools / Cloud and security / Web platforms /</span>)}</div></div>
-<SystemMap/><section class="section wrap" id="work"><div class="section-heading"><span class="kanji" aria-hidden="true">作品</span><div><h2 data-reveal><span class="line"><span>Selected projects</span></span></h2><p>Different problems. The same care from system to interface.</p></div></div><div class="work-carousel" data-carousel tabindex="0" aria-label="Selected projects">{projects.map(p=><article class="work-card">{p.data.cover&&<ProjectVisual title={p.data.title} cover={p.data.cover}/>}<div class="work-card-row"><h3>{p.data.title}</h3><a class="button secondary" href={`/work/${p.data.slug}/`}>View project</a></div><p>{p.data.role} — {p.data.summary}</p></article>)}</div><div class="carousel-controls"><button data-carousel-prev aria-label="Previous project">←</button><button data-carousel-next aria-label="Next project">→</button></div></section>
-<section class="section wrap rule" id="approach"><div class="section-heading"><h2>How I approach the work.</h2></div><div class="approach-index">{[{title:'Understand',detail:'Start with the people, the current workflow, and the problem that needs solving.'},{title:'Trace',detail:'Follow the data and constraints across the system before deciding where to change it.'},{title:'Build',detail:'Make the interface, API, and data flow work together. Keep decisions visible.'},{title:'Improve',detail:'Check behavior, document the system, and use what happens after shipping to guide the next change.'}].map(step=><article><h3>{step.title}</h3><p>{step.detail}</p></article>)}</div></section><section class="experiments-paper section" id="experiments"><div class="wrap"><div class="section-heading"><span class="kanji" aria-hidden="true">実験</span><div><h2 data-reveal><span class="line"><span>Room to experiment.</span></span></h2><p class="muted">Small tools, side projects, and ideas worth trying.</p></div></div><div class="experiment-filters" aria-label="Filter experiments">{['All','Tools','AI','Play'].map(label=><button type="button" data-experiment-filter={label} aria-pressed={label==='All'}>{label}</button>)}</div><div class="experiments">{experiments.map(e=><article class="experiment" data-experiment-tags={e.data.demo ? 'Play Tools' : e.data.tags.includes('AI') ? 'AI Tools' : 'Tools'}><div class="experiment-visual">{e.data.demo==='type'?<span data-stretch class="breath">stretch</span>:e.data.demo==='hanko'?<svg data-hanko-svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="6" fill="#8E1B1B"/><text data-hanko-glyph x="60" y="72" text-anchor="middle" font-size="30" fill="#ECEAE4">LD</text></svg>:<span aria-hidden="true" class="experiment-symbol">{e.data.title==='Kiwi'?'◌':e.data.title==='DockProof'?'≡':e.data.title==='QWaiter'?'⌘':'kr.'}</span>}</div><h3>{e.data.title}</h3><p>{e.data.summary}</p>{e.data.demo==='type'&&<label style="margin-top:16px">Width<input type="range" min="62" max="125" value="112" data-width aria-label="Type width"/></label>}{e.data.demo==='hanko'&&<div style="margin-top:16px"><label>Name<input data-hanko-name maxlength="4" placeholder="LD"/></label><button data-copy-seal type="button">Copy SVG</button><p data-seal-feedback role="status"></p></div>}</article>)}</div></div></section>
-<section class="section wrap rule" id="toolbox"><div class="section-heading"><h2>Across the stack.</h2></div><p class="section-intro">The tools change. Understanding how the layers fit together is the useful part.</p><table class="stack-table"><thead><tr><th>Layer</th><th>Tools</th><th>Where I used it</th></tr></thead><tbody>{toolbox.map((group,i)=><tr><td data-label="Layer">{group.title}</td><td data-label="Tools"><ul>{group.items.map(item=><li>{item}</li>)}</ul></td><td data-label="Where I used it">{["Weblager · Visma Creditro · Applyer","Visma Creditro · QWaiter · Applyer","SPECTRE · Applyer","Weblager · Microsoft · Cisco"][i]}</td></tr>)}</tbody></table></section><section class="section wrap" id="about"><div class="section-heading"><span class="kanji" aria-hidden="true">経歴</span><h2 data-reveal><span class="line"><span>Curiosity, put to work.</span></span></h2></div><div class="about-grid"><div class="portrait"><Picture src={portrait} formats={['avif','webp']} widths={[320,640]} sizes="(max-width:900px) 90vw, 33vw" alt="Lachezar Dimchov" loading="lazy"/></div><div class="about-copy"><p>I’m a full-stack engineer and consultant based in Denmark. I like understanding a problem, building the system around it, and improving what happens after it ships.</p><div class="field-notes"><p>International champion in a Japanese public-speaking competition at 17.</p><p>Bulgarian, English, Polish and Japanese; learning Danish.</p><p>Technical support at Microsoft and Cisco before software engineering.</p></div><div class="about-details"><div><h3>Education</h3><p>Professional Bachelor’s in Web Development, January 2027.<br/>AP degree in multimedia design.</p></div><div><h3>Languages</h3><p>Bulgarian, English, Polish, Japanese. Learning Danish.</p></div></div>{experience.map(e=><div class="experience-row"><h3>{e.org}</h3><div><p>{e.role}</p><details class="experience-detail"><summary>What I did</summary><p>{e.detail}</p></details></div></div>)}</div></div></section>
-<section class="contact-paper section contact" id="contact"><div class="wrap"><div class="section-heading"><span class="kanji" aria-hidden="true">連絡</span></div><h2><span class="breath">Let’s build</span> <span class="breath">something</span> <span class="breath">that works.</span></h2><div class="contact-links"><a class="text-link" href={`mailto:${contact.email}`}>{contact.email}</a><button type="button" data-copy-email>Copy email</button><a class="text-link" href={contact.github}>GitHub</a><a class="text-link" href={contact.linkedin}>LinkedIn</a><a class="text-link" href={contact.cv}>CV PDF</a></div><p data-copy-feedback role="status" style="text-align:center;max-width:none;min-height:26px;margin-top:16px"></p></div></section>
-</main><Footer/><script>document.addEventListener('astro:page-load',()=>{document.querySelector<HTMLInputElement>('[data-width]')?.addEventListener('input',event=>{const word=document.querySelector<HTMLElement>('[data-stretch]');if(word)word.style.fontVariationSettings=`"wdth" ${(event.target as HTMLInputElement).value}`;});});</script></SiteLayout>
+<SiteLayout>
+  <SiteNav />
+  <main id="main">
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <Hero />
+    <Projects />
+    <SystemMap />
+    <ExperimentsOrbit />
+    <SkillCards />
+    <About />
+    <PlacesGlobe />
+    <NameMarquee />
+  </main>
+  <Footer />
+</SiteLayout>

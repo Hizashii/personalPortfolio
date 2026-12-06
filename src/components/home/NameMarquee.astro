@@ -1,0 +1,75 @@
+---
+import { marquee } from '../../data/showcase';
+const items = [...marquee, ...marquee, ...marquee];
+---
+<section class="names" aria-label="Lachezar Dimchov, full-stack engineer, in five languages">
+  <div class="track" data-names aria-hidden="true">
+    {items.map(([a, b]) => <span class="item"><span>{a}</span><span>{b}</span></span>)}
+  </div>
+  <svg class="lens" viewBox="0 0 120 180" aria-hidden="true" preserveAspectRatio="none">
+    <path d="M4 34V6h112v28" />
+    <path d="M4 146v26h40l16 10 16-10h40v-26" />
+  </svg>
+</section>
+
+<script>
+  import { onPage, visibleLoop, motion } from '../../scripts/lib/core';
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('.names');
+    const track = root?.querySelector<HTMLElement>('[data-names]');
+    if (!root || !track) return;
+    const items = Array.from(track.querySelectorAll<HTMLElement>('.item'));
+    const third = items.length / 3;
+    let x = 0, speed = 70, hold = 0, hovered = false, lastCentered: HTMLElement | null = null;
+    let setWidth = 0;
+    const measure = () => {
+      setWidth = items[third].offsetLeft - items[0].offsetLeft;
+    };
+    const centered = () => {
+      const mid = root.clientWidth / 2;
+      let best: HTMLElement | null = null, bd = Infinity;
+      for (const it of items) {
+        const c = it.offsetLeft + it.offsetWidth / 2 + x;
+        const d = Math.abs(c - mid);
+        if (d < bd) { bd = d; best = it; }
+      }
+      return { el: best, d: bd };
+    };
+    const paint = () => {
+      track.style.transform = `translate3d(${x}px,0,0)`;
+      const { el, d } = centered();
+      items.forEach((it) => it.classList.toggle('is-center', it === el && d < 60));
+      return { el, d };
+    };
+    root.addEventListener('pointerenter', () => (hovered = true));
+    root.addEventListener('pointerleave', () => (hovered = false));
+    measure();
+    x = -setWidth;
+    paint();
+    const ro = new ResizeObserver(() => { measure(); paint(); });
+    ro.observe(root);
+    const stop = visibleLoop(root, (dt) => {
+      if (hold > 0) { hold -= dt; return; }
+      const target = hovered ? 0 : 70;
+      speed += (target - speed) * Math.min(1, dt * 4);
+      x -= speed * dt;
+      if (x < -setWidth * 2) x += setWidth;
+      const { el, d } = paint();
+      // Stop briefly whenever an item lines up with the lens.
+      if (el && d < 2 && el !== lastCentered) { lastCentered = el; hold = 1.2; }
+      if (el !== lastCentered && d > 40) lastCentered = null;
+    });
+    const unsub = motion.subscribe(() => { measure(); paint(); });
+    return () => { stop(); ro.disconnect(); unsub(); };
+  });
+</script>
+
+<style>
+  .names { position: relative; overflow: hidden; padding-block: clamp(70px, 8vw, 120px); }
+  .track { display: flex; gap: clamp(40px, 5vw, 80px); width: max-content; will-change: transform; }
+  .item { display: grid; justify-items: center; text-align: center; font: 500 clamp(34px, 4.4vw, 64px)/1.02 var(--font-sans); font-variation-settings: 'wdth' 106; text-transform: uppercase; letter-spacing: 0.01em; color: color-mix(in srgb, var(--ink-muted) 75%, var(--paper)); transition: color 0.3s var(--ease); white-space: nowrap; }
+  .item:global(.is-center) { color: var(--ink); }
+  .lens { position: absolute; left: 50%; top: 50%; width: clamp(190px, 21vw, 300px); height: clamp(150px, 16vw, 230px); transform: translate(-50%, -50%); fill: none; stroke: var(--ink); stroke-width: 6; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .lens path { stroke-width: 7px; }
+</style>

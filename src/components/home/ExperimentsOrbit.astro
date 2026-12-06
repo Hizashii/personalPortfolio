@@ -1,0 +1,255 @@
+---
+import MediaFrame from './MediaFrame.astro';
+import { experiments } from '../../data/showcase';
+import { contact } from '../../data/site';
+const n = experiments.length;
+---
+<section class="exp" id="experiments" data-band aria-labelledby="exp-title">
+  <span class="corner tl kanji" aria-hidden="true">「</span><span class="corner tr kanji" aria-hidden="true">」</span>
+  <span class="corner bl kanji" aria-hidden="true">「</span><span class="corner br kanji" aria-hidden="true">」</span>
+
+  <div class="inner wrap">
+    <header class="head">
+      <span class="icon-frame" aria-hidden="true"><canvas data-icon="flask"></canvas><span class="tl"></span><span class="br"></span></span>
+      <h2 class="h-wide" id="exp-title"><span data-scramble>Experiments</span> <span class="kanji">実験</span></h2>
+    </header>
+
+    <dl class="meta" aria-live="polite">
+      <div data-row="year"><dt class="label">Year:</dt><dd class="label" data-year>{experiments[0].year}</dd></div>
+      <div><dt class="label">Title:</dt><dd class="label" data-title>{experiments[0].title}</dd></div>
+      <div><dt class="label">Tools:</dt><dd class="label" data-tools>{experiments[0].tools}</dd></div>
+    </dl>
+
+    <div class="stage">
+      <span class="ring" aria-hidden="true"></span>
+      <div class="deck" aria-hidden="true">
+        {experiments.map((e, i) => (
+          <span class="mini" data-mini={i}>
+            {e.media ? <img src={e.media.panel} alt="" loading="lazy" /> : <span class="mini-glyph">{e.demo === 'type' ? 'Aa' : e.demo === 'hanko' ? '印' : 'kr.'}</span>}
+          </span>
+        ))}
+      </div>
+      <button class="btn-square nav prev" type="button" data-prev aria-label="Previous experiment">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1 3 7l7 6z" fill="currentColor" /></svg>
+      </button>
+      <div class="cards">
+        {experiments.map((e, i) => (
+          <article class="slide" data-slide={i} aria-hidden={i === 0 ? 'false' : 'true'} aria-label={e.title}>
+            {e.media && <MediaFrame poster={e.media.poster} video={e.media.video} alt={`${e.title} preview`} ratio="16 / 10" />}
+            {e.demo === 'type' && (
+              <div class="demo demo-type" data-stretch-area data-cursor="Move across">
+                <span class="stretch" data-stretch>stretch</span>
+                <span class="label demo-note">wdth <span data-wdth>100</span></span>
+              </div>
+            )}
+            {e.demo === 'hanko' && (
+              <div class="demo demo-hanko">
+                <svg class="seal-svg" data-hanko-svg viewBox="0 0 120 120" role="img" aria-label="Seal preview">
+                  <rect x="4" y="4" width="112" height="112" rx="14" fill="#8E1B1B" />
+                  <rect x="12" y="12" width="96" height="96" rx="8" fill="none" stroke="#ECEAE4" stroke-width="3" />
+                  <text x="60" y="62" text-anchor="middle" dominant-baseline="central" fill="#ECEAE4" font-family="Archivo, sans-serif" font-weight="800" font-size="40" data-hanko-glyph>LD</text>
+                </svg>
+                <div class="hanko-form">
+                  <label class="label" for="hanko-name">Your initials</label>
+                  <input id="hanko-name" data-hanko-name maxlength="3" value="LD" autocomplete="off" />
+                  <button class="btn-line no-arrow" type="button" data-copy-seal>Copy SVG</button>
+                  <span class="label feedback" data-seal-feedback role="status"></span>
+                </div>
+              </div>
+            )}
+            {e.demo === 'tax' && (
+              <div class="demo demo-tax">
+                <span class="tax-big">kr.</span>
+                <span class="label">Every number explained</span>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+      <button class="btn-square nav next" type="button" data-next aria-label="Next experiment">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="m4 1 7 6-7 6z" fill="currentColor" /></svg>
+      </button>
+    </div>
+
+    <div class="side">
+      <p class="count label"><span class="now" data-now>01</span>/<span class="all">{String(n).padStart(2, '0')}</span></p>
+      <p class="desc" data-desc>{experiments[0].summary}</p>
+    </div>
+
+    <a class="btn-line more" href={contact.github}>View all experiments</a>
+  </div>
+</section>
+
+<script>
+  import { onPage, motion, scramble } from '../../scripts/lib/core';
+  import { mountRipple } from '../../scripts/ripple';
+  import { experiments } from '../../data/showcase';
+
+  onPage(() => {
+    const root = document.querySelector<HTMLElement>('.exp');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const minis = Array.from(root.querySelectorAll<HTMLElement>('[data-mini]'));
+    const n = slides.length;
+    const els = {
+      year: root.querySelector<HTMLElement>('[data-year]')!,
+      yearRow: root.querySelector<HTMLElement>('[data-row="year"]')!,
+      title: root.querySelector<HTMLElement>('[data-title]')!,
+      tools: root.querySelector<HTMLElement>('[data-tools]')!,
+      now: root.querySelector<HTMLElement>('[data-now]')!,
+      desc: root.querySelector<HTMLElement>('[data-desc]')!,
+    };
+    let current = 0;
+    const cancels: (() => void)[] = [];
+
+    const layoutDeck = () => {
+      minis.forEach((m, i) => {
+        const k = (i - current + n) % n;
+        if (k === 0) { m.style.transform = 'translate(-50%, -50%) scale(0.4)'; m.style.opacity = '0'; m.style.zIndex = '0'; return; }
+        const ahead = k <= Math.floor((n - 1) / 2);
+        const depth = ahead ? k - 1 : n - 1 - k;
+        const s = (root.querySelector<HTMLElement>('.stage')?.offsetWidth ?? 560) / 560;
+        const x = (ahead ? 330 + depth * 16 : -330 - depth * 16) * s;
+        const y = (ahead ? -200 + depth * 12 : 200 - depth * 12) * s;
+        const r = ahead ? 5 + depth * 3 : -5 - depth * 3;
+        m.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${r}deg)`;
+        m.style.opacity = String(1 - depth * 0.18);
+        m.style.zIndex = String(10 - depth);
+      });
+    };
+
+    const show = (next: number) => {
+      const prev = current;
+      current = (next + n) % n;
+      const e = experiments[current];
+      slides.forEach((s, i) => {
+        s.setAttribute('aria-hidden', String(i !== current));
+        s.classList.toggle('is-active', i === current);
+        s.classList.remove('is-glitch');
+        s.querySelector('video')?.pause();
+      });
+      if (!motion.off && prev !== current) {
+        const s = slides[current];
+        void s.offsetWidth;
+        s.classList.add('is-glitch');
+      }
+      cancels.forEach((c) => c());
+      cancels.length = 0;
+      els.yearRow.hidden = !e.year;
+      cancels.push(scramble(els.year, e.year ?? '', 380), scramble(els.title, e.title, 420), scramble(els.tools, e.tools, 460));
+      els.now.textContent = String(current + 1).padStart(2, '0');
+      els.desc.textContent = e.summary;
+      layoutDeck();
+    };
+
+    root.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+    root.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+    root.addEventListener('keydown', (ev) => {
+      if ((ev.target as HTMLElement).matches('input')) return;
+      if (ev.key === 'ArrowRight') show(current + 1);
+      if (ev.key === 'ArrowLeft') show(current - 1);
+    });
+    // Swipe on touch screens.
+    let sx = 0;
+    const cards = root.querySelector<HTMLElement>('.cards')!;
+    cards.addEventListener('pointerdown', (ev) => { sx = ev.clientX; });
+    cards.addEventListener('pointerup', (ev) => {
+      if (ev.pointerType === 'mouse') return;
+      const dx = ev.clientX - sx;
+      if (Math.abs(dx) > 40) show(current + (dx < 0 ? 1 : -1));
+    });
+
+    /* live demos */
+    const area = root.querySelector<HTMLElement>('[data-stretch-area]');
+    const word = root.querySelector<HTMLElement>('[data-stretch]');
+    const wdthLabel = root.querySelector<HTMLElement>('[data-wdth]');
+    area?.addEventListener('pointermove', (ev) => {
+      const r = area.getBoundingClientRect();
+      const w = Math.round(62 + Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * 63);
+      if (word) word.style.fontVariationSettings = `'wdth' ${w}`;
+      if (wdthLabel) wdthLabel.textContent = String(w);
+    });
+    const input = root.querySelector<HTMLInputElement>('[data-hanko-name]');
+    const glyph = root.querySelector<SVGTextElement>('[data-hanko-glyph]');
+    input?.addEventListener('input', () => {
+      const v = input.value.trim().toUpperCase().slice(0, 3) || 'LD';
+      if (glyph) { glyph.textContent = v; glyph.setAttribute('font-size', v.length > 2 ? '30' : '40'); }
+    });
+    root.querySelector('[data-copy-seal]')?.addEventListener('click', async () => {
+      const svg = root.querySelector('[data-hanko-svg]')!;
+      const fb = root.querySelector<HTMLElement>('[data-seal-feedback]');
+      try {
+        await navigator.clipboard.writeText(new XMLSerializer().serializeToString(svg));
+        if (fb) fb.textContent = 'Copied';
+      } catch {
+        if (fb) fb.textContent = 'Copy is blocked here';
+      }
+    });
+
+    const ripples = Array.from(root.querySelectorAll<HTMLElement>('[data-ripple]')).map(mountRipple);
+    show(0);
+    return () => { ripples.forEach((r) => r()); cancels.forEach((c) => c()); };
+  });
+</script>
+
+<style>
+  .exp { position: relative; background: var(--ink); padding-block: clamp(90px, 10vw, 150px); overflow: hidden; }
+  .corner { position: absolute; font-size: 26px; line-height: 1; color: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .corner.tl { left: clamp(16px, 4vw, 64px); top: 48px; } .corner.tr { right: clamp(16px, 4vw, 64px); top: 48px; }
+  .corner.bl { left: clamp(16px, 4vw, 64px); bottom: 48px; } .corner.br { right: clamp(16px, 4vw, 64px); bottom: 48px; }
+
+  .inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr); grid-template-areas: 'head head head' 'meta stage side' '. more .'; align-items: center; row-gap: 36px; column-gap: 24px; }
+  .head { grid-area: head; display: grid; justify-items: center; gap: 18px; }
+  .head h2 { font-size: clamp(22px, 2.2vw, 30px); }
+  .head .kanji { font-size: 0.6em; opacity: 0.7; }
+  .meta { grid-area: meta; margin: 0; display: grid; gap: 22px; }
+  .meta div { display: grid; grid-template-columns: 70px 1fr; gap: 12px; }
+  .meta dt { color: var(--on-band-muted); }
+  .meta dd { margin: 0; font-size: 13px; }
+
+  .stage { grid-area: stage; position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 14px; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 1px solid color-mix(in srgb, var(--paper) 30%, transparent); border-radius: 50%; pointer-events: none; }
+  .deck { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 0; }
+  .mini { position: absolute; left: 0; top: 0; width: clamp(80px, 9vw, 150px); aspect-ratio: 16 / 10; background: #23201B; border: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); transition: transform 0.75s var(--ease), opacity 0.5s var(--ease); }
+  .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mini-glyph { display: grid; place-items: center; width: 100%; height: 100%; font: 800 22px/1 var(--font-sans); color: var(--paper); }
+  .nav { position: relative; z-index: 3; color: var(--paper); }
+  .cards { position: relative; z-index: 2; aspect-ratio: 16 / 10; }
+  .slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: scale(0.94); transition: opacity 0.5s var(--ease), transform 0.7s var(--ease), visibility 0.5s; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .slide.is-active { opacity: 1; visibility: visible; transform: none; }
+  .slide.is-glitch { animation: glitch 0.36s steps(1) both; }
+  @keyframes glitch {
+    0% { filter: drop-shadow(7px 0 0 rgba(210, 73, 63, 0.9)) drop-shadow(-7px 0 0 rgba(236, 234, 228, 0.6)); transform: translateX(-6px); }
+    25% { filter: grayscale(1) sepia(1) hue-rotate(-40deg) saturate(6) brightness(0.8); transform: translateX(5px) skewX(-3deg); }
+    50% { filter: drop-shadow(-5px 0 0 rgba(210, 73, 63, 0.8)); transform: translateX(-2px); clip-path: inset(10% 0 30% 0); }
+    75% { filter: none; transform: none; clip-path: inset(0 0 0 0); }
+    100% { filter: none; transform: none; }
+  }
+
+  .demo { position: absolute; inset: 0; display: grid; place-items: center; background: #1C1A17; color: var(--paper); overflow: hidden; }
+  .stretch { font: 800 clamp(44px, 6vw, 84px)/1 var(--font-sans); letter-spacing: -0.04em; font-variation-settings: 'wdth' 100; transition: font-variation-settings 0.25s var(--ease); }
+  .demo-note { position: absolute; left: 14px; bottom: 12px; color: var(--on-band-muted); }
+  .demo-hanko { grid-template-columns: auto minmax(0, 220px); gap: 28px; padding: 24px; }
+  .seal-svg { width: clamp(90px, 11vw, 130px); height: auto; }
+  .hanko-form { display: grid; gap: 10px; }
+  .hanko-form input { min-height: 44px; padding: 0 12px; background: transparent; border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent); color: var(--paper); font: 600 16px/1 var(--font-sans); text-transform: uppercase; }
+  .feedback { min-height: 1em; color: var(--on-band-muted); }
+  .demo-tax { gap: 8px; align-content: center; }
+  .tax-big { font: 800 clamp(64px, 9vw, 120px)/0.9 var(--font-sans); letter-spacing: -0.05em; font-variation-settings: 'wdth' 70; }
+
+  .side { grid-area: side; text-align: right; display: grid; gap: 14px; justify-items: end; }
+  .count { margin: 0; font-size: 15px; }
+  .count .now { color: var(--paper); }
+  .count .all { color: var(--on-band-muted); }
+  .desc { margin: 0; max-width: 32ch; font-size: 13px; line-height: 1.6; color: var(--on-band-muted); }
+  .more { grid-area: more; justify-self: center; }
+
+  @media (max-width: 900px) {
+    .inner { grid-template-columns: 1fr; grid-template-areas: 'head' 'stage' 'meta' 'side' 'more'; }
+    .deck, .ring { display: none; }
+    .stage { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+    .side { text-align: left; justify-items: start; }
+    .demo-hanko { grid-template-columns: 1fr; justify-items: center; gap: 12px; }
+    .hanko-form { width: 100%; max-width: 240px; }
+  }
+</style>

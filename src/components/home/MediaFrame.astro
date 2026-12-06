@@ -1,0 +1,21 @@
+---
+/** Poster + hover video + ripple canvas. Behaviour lives in scripts/ripple.ts (mounted by the parent section). */
+interface Props { poster: string; video?: string; alt: string; label?: string; ratio?: string; illustration?: boolean; eager?: boolean }
+const { poster, video, alt, label = 'Watch', ratio = '16 / 10', illustration = false, eager = false } = Astro.props;
+---
+<div class="media" data-ripple data-cursor={video ? label : 'Ripple'} style={`aspect-ratio:${ratio}`}>
+  <img src={poster} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  {video && <video src={video} muted loop playsinline preload="none" aria-hidden="true"></video>}
+  <canvas aria-hidden="true"></canvas>
+  {illustration && <span class="tag label">Illustration</span>}
+</div>
+<style>
+  .media { position: relative; overflow: hidden; background: var(--ink); width: 100%; }
+  img, video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  img { transition: transform 0.9s var(--ease); }
+  video { opacity: 0; transition: opacity 0.45s var(--ease); }
+  canvas { opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .media:global(.is-playing) video { opacity: 1; }
+  .media:hover img { transform: scale(1.03); }
+  .tag { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; background: var(--paper); color: var(--ink-muted); font-size: 10px; }
+</style>
