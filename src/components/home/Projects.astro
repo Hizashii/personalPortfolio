@@ -2,21 +2,17 @@
 import { getCollection } from 'astro:content';
 import SectionHead from './SectionHead.astro';
 import MediaFrame from './MediaFrame.astro';
-import { projectMedia, experiments } from '../../data/showcase';
+import { projectMedia, experiments, experimentRepos as repoFor } from '../../data/showcase';
 import { contact } from '../../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const repoFor: Record<string, string> = {
-  kiwi: 'https://github.com/Sinyedu/Hackathon',
-  dockproof: 'https://github.com/Sinyedu/Hackathon',
-  qwaiter: 'https://github.com/Sinyedu/Spisnem',
-};
 const cards = [
   ...projects.map((p) => {
     const m = projectMedia[p.data.slug];
-    return { title: p.data.title, href: `/work/${p.data.slug}/`, cta: 'View project', context: m?.context ?? p.data.role, media: m };
+    return { slug: p.data.slug, title: p.data.title, href: `/work/${p.data.slug}/`, cta: 'View project', context: m?.context ?? p.data.role, media: m };
   }),
   ...experiments.filter((e) => e.media).map((e) => ({
+    slug: e.slug,
     title: e.title,
     href: repoFor[e.slug] ?? contact.github,
     cta: 'View code',
@@ -33,7 +29,7 @@ const cards = [
 
   <div class="track" data-carousel tabindex="0" aria-label="Projects, scroll sideways">
     {cards.map((c, i) => (
-      <article class="card">
+      <article class="card" id={`project-${c.slug}`}>
         <a class="media-link" href={c.href} aria-label={`${c.title}: ${c.cta.toLowerCase()}`}>
           {c.media && <MediaFrame poster={c.media.poster} video={c.media.video} alt={`${c.title} preview`} illustration={c.media.illustration} eager={i < 2} />}
         </a>
@@ -111,6 +107,7 @@ const cards = [
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
   .name { margin: 0; font-size: 14px; letter-spacing: 0.06em; }
   .cta { min-height: 34px; padding: 0 14px; font-size: 11px; }
+  .card.is-picked .media-link { outline: 2px solid var(--seal); outline-offset: 6px; }
   .card:hover .cta, .card:focus-within .cta { background: var(--seal); border-color: var(--seal); color: var(--paper); }
   .context { margin: 10px 0 0; font-size: 13px; color: var(--ink-muted); }
   .controls { display: flex; gap: 10px; margin-top: 28px; }

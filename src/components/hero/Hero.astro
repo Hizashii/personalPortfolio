@@ -1,5 +1,27 @@
 ---
-import { temariItems } from '../../data/showcase';
+import { getCollection } from 'astro:content';
+import { temariProjects, projectMedia, experiments, experimentRepos } from '../../data/showcase';
+import { contact } from '../../data/site';
+
+const projectEntries = await getCollection('projects');
+const summaries = new Map(projectEntries.map((p) => [p.data.slug, p.data.summary]));
+const problems = new Map(projectEntries.map((p) => [p.data.slug, p.data.problem]));
+/* Everything the pop-out window needs, per panel on the ball. */
+const items = temariProjects.map((i) => {
+  const exp = experiments.find((e) => e.slug === i.slug);
+  const media = projectMedia[i.slug] ?? exp?.media;
+  return {
+    ...i,
+    summary: summaries.get(i.slug) ?? exp?.summary ?? '',
+    problem: problems.get(i.slug) ?? exp?.problem ?? '',
+    context: projectMedia[i.slug]?.context ?? (exp ? `${exp.tools} - Experiment` : ''),
+    img: media?.poster ?? i.img,
+    poster: media?.poster,
+    video: media?.video,
+    href: summaries.has(i.slug) ? i.href : experimentRepos[i.slug] ?? contact.github,
+    cta: summaries.has(i.slug) ? 'Open case study' : 'View code',
+  };
+});
 ---
 <section class="hero wrap" aria-label="Introduction">
   <div class="tl label">
@@ -8,14 +30,32 @@ import { temariItems } from '../../data/showcase';
   </div>
   <p class="tr label">frontend + backend + ops = <span class="muted">one_system</span>;</p>
 
-  <div class="stage" data-temari tabindex="0" role="application"
+  <div class="stage" data-temari data-items={JSON.stringify(items)} tabindex="0" role="application"
     aria-label="Temari ball. Drag or use the arrow keys to spin it, press Enter to open the panel facing you.">
     <canvas aria-hidden="true"></canvas>
     <span class="hint label" data-hint>Spin the temari · <span class="kanji">手毬</span></span>
   </div>
   <ul class="sr-only" aria-label="Panels on the ball">
-    {temariItems.map((i) => <li><a href={i.href}>{i.name}</a></li>)}
+    {items.map((i) => <li><a href={i.href}>{i.name}</a></li>)}
   </ul>
+
+  <div class="pop" data-pop hidden>
+    <div class="pop-scrim" data-pop-close></div>
+    <div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pop-title">
+      <button class="pop-x" type="button" data-pop-close aria-label="Close">×</button>
+      <div class="pop-media" data-pop-media></div>
+      <div class="pop-body">
+        <p class="label pop-context" data-pop-context></p>
+        <h2 class="pop-title" id="pop-title" data-pop-title></h2>
+        <p class="pop-summary" data-pop-summary></p>
+        <p class="pop-problem" data-pop-problem-wrap><span class="label">The problem</span><span data-pop-problem></span></p>
+        <div class="pop-actions">
+          <button class="btn-line" type="button" data-pop-goto>Scroll to project</button>
+          <a class="btn-line" data-pop-open href="/">Open</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="bl">
     <span class="icon-frame" aria-hidden="true"><canvas data-icon="seal"></canvas><span class="tl"></span><span class="br"></span></span>
@@ -32,8 +72,11 @@ import { temariItems } from '../../data/showcase';
 
 <script>
   import { onPage, scramble, motion } from '../../scripts/lib/core';
-  import { mountTemari } from '../../scripts/temari';
-  import { temariItems } from '../../data/showcase';
+  import { mountTemari, type TemariItem } from '../../scripts/temari';
+
+  type PopItem = TemariItem & { slug: string; summary: string; problem: string; context: string; poster?: string; video?: string; cta: string };
+  /* Six panels spread over the twenty faces so neighbours never both carry a project. */
+  const FACE_MAP = [0, null, null, 1, null, null, 2, null, null, 3, null, null, 4, null, null, 5, null, null, null, null];
 
   onPage(() => {
     const stage = document.querySelector<HTMLElement>('[data-temari]');
@@ -41,10 +84,81 @@ import { temariItems } from '../../data/showcase';
     const roleEl = document.querySelector<HTMLElement>('[data-role]');
     const sweep = document.querySelector<HTMLElement>('.hero .sweep');
     const hint = document.querySelector<HTMLElement>('[data-hint]');
-    if (!stage || !canvas || !roleEl) return;
+    const pop = document.querySelector<HTMLElement>('[data-pop]');
+    if (!stage || !canvas || !roleEl || !pop) return;
+    const items: PopItem[] = JSON.parse(stage.dataset.items || '[]');
+    const q = <T extends HTMLElement>(sel: string) => pop.querySelector<T>(sel)!;
+    const card = q('.pop-card');
+    let current: PopItem | null = null;
+    let videoTimer = 0;
     let cancel = () => {};
-    const destroy = mountTemari(stage, canvas, {
-      items: temariItems,
+
+    const closePop = (instant = false) => {
+      if (!current) return;
+      current = null;
+      clearTimeout(videoTimer);
+      pop.hidden = true;
+      q('[data-pop-media]').replaceChildren();
+      document.removeEventListener('keydown', onPopKey);
+      temari.reassemble(instant);
+      stage.focus({ preventScroll: true });
+    };
+    const onPopKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closePop(); return; }
+      if (e.key !== 'Tab') return;
+      const focusable = Array.from(card.querySelectorAll<HTMLElement>('button, a[href]'));
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    const openPop = (item: TemariItem, origin?: { x: number; y: number }) => {
+      const it = items.find((i) => i.slug === item.slug);
+      if (!it) { window.location.href = item.href; return; }
+      current = it;
+      q('[data-pop-title]').textContent = it.name;
+      q('[data-pop-context]').textContent = it.context;
+      q('[data-pop-summary]').textContent = it.summary;
+      q('[data-pop-problem]').textContent = it.problem;
+      q('[data-pop-problem-wrap]').hidden = !it.problem;
+      const open = q<HTMLAnchorElement>('[data-pop-open]');
+      open.href = it.href;
+      const external = /^https?:/.test(it.href);
+      open.target = external ? '_blank' : '';
+      open.rel = external ? 'noopener noreferrer' : '';
+      open.textContent = it.cta;
+      const media = q('[data-pop-media]');
+      if (it.poster) {
+        const im = document.createElement('img');
+        im.src = it.poster; im.alt = `${it.name} preview`; im.decoding = 'async';
+        media.append(im);
+      }
+      if (it.video && !motion.off) {
+        // start the video once the popup has settled, so decoding never competes with the animation
+        videoTimer = window.setTimeout(() => {
+          const v = document.createElement('video');
+          v.src = it.video!; v.poster = it.poster ?? ''; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+          v.setAttribute('aria-label', `${it.name} preview`);
+          v.className = 'pop-video';
+          media.append(v);
+          v.play().catch(() => {});
+        }, 700);
+      }
+      pop.hidden = false;
+      pop.classList.remove('is-in');
+      void pop.offsetWidth; // restart the pop-out animation
+      if (origin) {
+        const r = card.getBoundingClientRect();
+        card.style.transformOrigin = `${origin.x - r.left}px ${origin.y - r.top}px`;
+      }
+      pop.classList.add('is-in');
+      document.addEventListener('keydown', onPopKey);
+      q<HTMLButtonElement>('[data-pop-goto]').focus({ preventScroll: true });
+    };
+
+    const temari = mountTemari(stage, canvas, {
+      items,
+      faceMap: FACE_MAP,
+      unravel: true,
       onFront: (item) => {
         cancel();
         cancel = scramble(roleEl, item.role, 460);
@@ -54,11 +168,20 @@ import { temariItems } from '../../data/showcase';
           sweep.classList.add('go');
         }
       },
-      onOpen: (item) => {
-        if (item.href === '#contact-form') window.dispatchEvent(new Event('open-contact'));
-        else window.location.href = item.href;
-      },
+      onOpen: openPop,
       onInteract: () => hint?.classList.add('is-gone'),
+    });
+    const destroy = () => { closePop(true); temari(); };
+
+    pop.querySelectorAll('[data-pop-close]').forEach((el) => el.addEventListener('click', () => closePop()));
+    q('[data-pop-goto]').addEventListener('click', () => {
+      const slug = current?.slug;
+      closePop(true);
+      const target = slug ? document.getElementById(`project-${slug}`) : null;
+      if (!target) return;
+      target.scrollIntoView({ behavior: motion.off ? 'auto' : 'smooth', block: 'center', inline: 'start' });
+      target.classList.add('is-picked');
+      window.setTimeout(() => target.classList.remove('is-picked'), 2600);
     });
     /* A highlight block walks through the welcome line, like a slow cursor. */
     const walk = document.querySelector<HTMLElement>('[data-walk]');
@@ -82,6 +205,7 @@ import { temariItems } from '../../data/showcase';
 
 <style>
   .hero {
+    overflow-x: clip;
     position: relative;
     min-height: max(640px, calc(100svh - 96px));
     display: grid;
@@ -117,6 +241,30 @@ import { temariItems } from '../../data/showcase';
   .corner { position: absolute; bottom: 14px; font-size: 22px; line-height: 1; }
   .c1 { left: clamp(16px, 3vw, 40px); }
   .c2 { right: clamp(16px, 3vw, 40px); }
+
+  .pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
+  .pop[hidden] { display: none; }
+  .pop-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .pop-card { position: relative; max-height: calc(100svh - 32px); overflow-y: auto; width: min(100%, 520px); background: var(--paper-raised); border: 2px solid var(--ink); box-shadow: 0 30px 80px rgba(22, 20, 15, 0.45); }
+  .pop.is-in .pop-scrim { animation: pop-fade 0.35s var(--ease) both; }
+  .pop.is-in .pop-card { animation: pop-out 0.7s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes pop-fade { from { opacity: 0; } }
+  @keyframes pop-out { from { opacity: 0; transform: scale(0.45); } 40% { opacity: 1; } }
+  .pop-x { position: absolute; top: 8px; right: 8px; z-index: 1; width: 40px; height: 40px; border: 1px solid var(--ink); background: var(--paper-raised); font-size: 22px; line-height: 1; cursor: pointer; }
+  .pop-x:hover { background: var(--ink); color: var(--paper); }
+  .pop-media { position: relative; aspect-ratio: 16 / 10; background: var(--ink); overflow: hidden; border-bottom: 2px solid var(--ink); }
+  .pop-media :global(.pop-video) { position: absolute; inset: 0; }
+  .pop-media :global(img), .pop-media :global(video) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pop-body { padding: 20px 22px 24px; }
+  .pop-context { margin: 0; color: var(--ink-muted); }
+  .pop-title { margin: 8px 0 0; font-size: clamp(26px, 4vw, 34px); line-height: 1.05; }
+  .pop-summary { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
+  .pop-problem { display: grid; gap: 6px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--hairline); font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .pop-problem .label { color: var(--seal); }
+  .pop-problem[hidden] { display: none; }
+  .pop-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .pop-actions .btn-line { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .pop.is-in .pop-scrim, .pop.is-in .pop-card { animation: none; } }
 
   @media (pointer: coarse) { .stage { touch-action: pan-y; } }
   @media (max-width: 760px) {
