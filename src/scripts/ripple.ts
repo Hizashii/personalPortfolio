@@ -26,7 +26,8 @@ export function mountRipple(root: HTMLElement): () => void {
   const resize = () => {
     const r = root.getBoundingClientRect();
     if (!r.width) return;
-    w = Math.max(80, Math.min(480, Math.round(r.width / 2)));
+    // Close to full resolution, so the disturbed area stays sharp (capped for speed).
+    w = Math.max(80, Math.min(760, Math.round(r.width)));
     h = Math.max(50, Math.round((w * r.height) / r.width));
     sx = w / r.width; sy = h / r.height;
     canvas.width = off.width = w;
@@ -80,7 +81,7 @@ export function mountRipple(root: HTMLElement): () => void {
       let i = y * w + 1;
       for (let x = 1; x < w - 1; x++, i++) {
         let v = ((a[i - 1] + a[i + 1] + a[i - w] + a[i + w]) >> 1) - b[i];
-        v -= v >> 5;
+        v -= v >> 4; // fade faster: a short, gentle ripple
         b[i] = v;
         energy += v < 0 ? -v : v;
       }
@@ -93,16 +94,21 @@ export function mountRipple(root: HTMLElement): () => void {
         let i = y * w + 1;
         for (let x = 1; x < w - 1; x++, i++) {
           const dx = b1[i - 1] - b1[i + 1], dy = b1[i - w] - b1[i + w];
-          let px = x + (dx >> 4), py = y + (dy >> 4);
+          const k = i * 4;
+          const mag = (dx < 0 ? -dx : dx) + (dy < 0 ? -dy : dy);
+          // Only the moving water is drawn; everywhere else stays transparent so the sharp image shows.
+          if (mag < 6) { o[k + 3] = 0; continue; }
+          let px = x + (dx >> 5), py = y + (dy >> 5);
           px = px < 0 ? 0 : px >= w ? w - 1 : px;
           py = py < 0 ? 0 : py >= h ? h - 1 : py;
-          const j = (py * w + px) * 4, k = i * 4, shade = dx >> 3;
-          o[k] = src[j] + shade; o[k + 1] = src[j + 1] + shade; o[k + 2] = src[j + 2] + shade; o[k + 3] = 255;
+          const j = (py * w + px) * 4, shade = dx >> 5;
+          o[k] = src[j] + shade; o[k + 1] = src[j + 1] + shade; o[k + 2] = src[j + 2] + shade;
+          o[k + 3] = mag > 60 ? 255 : (mag * 4.25) | 0;
         }
       }
       ctx.putImageData(out, 0, 0);
     }
-    const busy = energy / (w * h) > 0.35;
+    const busy = energy / (w * h) > 0.05;
     canvas!.style.opacity = busy ? '1' : '0';
     if (busy) raf = requestAnimationFrame(loop);
     else running = false;
@@ -115,10 +121,10 @@ export function mountRipple(root: HTMLElement): () => void {
     const x = e.clientX - r.left, y = e.clientY - r.top;
     const prev = last ?? { x, y };
     const d = Math.hypot(x - prev.x, y - prev.y);
-    if (d > 6) { drop(e.clientX, e.clientY, Math.min(700, 180 + d * 14), 3); last = { x, y }; }
+    if (d > 8) { drop(e.clientX, e.clientY, Math.min(240, 70 + d * 4), 5); last = { x, y }; }
     else if (!last) last = { x, y };
   };
-  const onDown = (e: PointerEvent) => drop(e.clientX, e.clientY, 900, 4);
+  const onDown = (e: PointerEvent) => drop(e.clientX, e.clientY, 380, 7);
 
   resize();
   const ro = new ResizeObserver(resize);

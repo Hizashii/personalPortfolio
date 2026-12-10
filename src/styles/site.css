@@ -129,7 +129,7 @@ main, .site-header, footer { position: relative; z-index: 1; }
 /* ---------- Animations off / readable mode ---------- */
 .motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; transition: none !important; }
 .motion-off [data-reveal] .mask > span, .motion-off .fade-up { transform: none !important; opacity: 1 !important; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
   [data-reveal] .mask > span, .fade-up { transform: none !important; opacity: 1 !important; transition: none !important; }
 }
 .readable-mode .h-wide, .readable-mode .label { text-transform: none; letter-spacing: 0; font-variation-settings: 'wdth' 100; }
