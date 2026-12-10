@@ -33,6 +33,8 @@ export type Experiment = {
   year?: string;
   tools: string;
   summary: string;
+  /** The use case in one sentence: who has the problem and what it costs them. */
+  problem?: string;
   tags: string[];
   media?: Media;
   /** Live demos render in the card instead of media. */
@@ -45,8 +47,9 @@ export const experiments: Experiment[] = [
     slug: 'kiwi',
     title: 'Kiwi',
     year: '2026',
-    tools: 'Electron, React, Ollama',
-    summary: 'A local-first desktop companion. It listens for "Hey Kiwi" and runs a small set of safe, explicit desktop actions.',
+    tools: 'Electron, React, TypeScript, Ollama',
+    summary: 'A small desktop companion for Windows. Say "Hey Kiwi" and it opens apps, finds files and sets timers, but only through a short list of named, safe actions.',
+    problem: 'Voice assistants either do too little or are trusted with too much. Kiwi is useful without ever treating speech or model output as a shell command.',
     tags: ['AI', 'Tools'],
     media: { video: '/media/kiwi.mp4', poster: '/media/kiwi-poster.webp', panel: '/media/kiwi-panel.webp' },
   },
@@ -54,8 +57,9 @@ export const experiments: Experiment[] = [
     slug: 'dockproof',
     title: 'DockProof',
     year: '2026',
-    tools: 'React, FastAPI, local OCR',
-    summary: 'Compares what a business ordered with what arrived, flags what is missing and prepares the supplier claim. Built with a team at an AI hackathon.',
+    tools: 'React, FastAPI, local OCR, Ollama',
+    summary: 'Scan a purchase order and a delivery note. DockProof matches the lines, finds the shortage and drafts the supplier claim for you to approve. Built with a team at an AI hackathon.',
+    problem: 'A restaurant orders 24 cases of tomatoes and receives 18, under a slightly different product name. Spotting that by hand is slow, so shortages go unclaimed.',
     tags: ['AI', 'Tools'],
     media: { video: '/media/dockproof.mp4', poster: '/media/dockproof-poster.webp', panel: '/media/dockproof-panel.webp' },
   },
@@ -64,7 +68,8 @@ export const experiments: Experiment[] = [
     title: 'QWaiter',
     year: '2026',
     tools: 'Fastify, Postgres, Zod',
-    summary: 'Queueing and QR ordering for restaurants: guests join from their phone, the owner runs the room from a dashboard.',
+    summary: 'Queueing and QR ordering for restaurants. Guests join the queue or order from their phone with no account, and staff run the queue, orders and menu from a dashboard.',
+    problem: 'Busy restaurants manage waiting lists and orders on paper or by shouting across the room. Guests should not need an app or an account just to wait for a table.',
     tags: ['Tools'],
     media: { video: '/media/qwaiter.mp4', poster: '/media/qwaiter-poster.webp', panel: '/media/qwaiter-panel.webp' },
   },
@@ -96,6 +101,13 @@ export const experiments: Experiment[] = [
   },
 ];
 
+/* Source repositories for the experiments that have a card in Selected projects. */
+export const experimentRepos: Record<string, string> = {
+  kiwi: 'https://github.com/Sinyedu/Hackathon',
+  dockproof: 'https://github.com/Sinyedu/Hackathon',
+  qwaiter: 'https://github.com/Sinyedu/Spisnem',
+};
+
 /* Temari panels: the ten linked faces of the ball, with the role the corner label shows. */
 export const temariItems = [
   { name: 'SPECTRE', role: 'security tooling', href: '/work/spectre/', img: '/media/spectre-panel.webp' },
@@ -109,6 +121,11 @@ export const temariItems = [
   { name: 'About me', role: 'consultant', href: '/about/', img: '/media/portrait-panel.webp' },
   { name: 'Contact', role: 'say hello', href: '#contact-form' },
 ];
+
+/* The hero ball only carries the projects that have a card in the Selected projects section. */
+export const temariProjects = temariItems
+  .filter((i) => i.img && i.name !== 'About me')
+  .map((i) => ({ ...i, slug: i.href.split(/[\/#]/).filter(Boolean).pop() as string }));
 
 export type Skill = { kind: 'Skill' | '!Skill'; title: string; glyph: string; rating: number; caption: string; jp?: boolean };
 

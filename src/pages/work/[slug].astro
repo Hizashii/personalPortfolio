@@ -42,6 +42,7 @@ const captions = ['Document review within the application workflow.', 'Applicati
         <li>{p.role}</li>
         {p.stack.length > 0 && <li>{p.stack.join(' · ')}</li>}
         {p.live && <li><a href={p.live}>Visit product ↗</a></li>}
+        {p.repo && <li><a href={p.repo}>Source on GitHub ↗</a></li>}
       </ul>
       <dl class="summary" aria-label="Summary">
         {summary.map((s, i) => (

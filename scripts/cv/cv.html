@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Lachezar Dimchov – CV</title>
+<style>
+  @font-face { font-family: 'Archivo CV'; src: url('../../public/fonts/archivo.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+  @page { size: A4; margin: 0; }
+  :root { --navy: #163853; --navy-2: #1f4a6b; --ink: #1b1b1b; --muted: #5b6670; --line: #d7dde2; --on-navy: #fff; --on-navy-muted: #b9c8d4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font-family: 'Archivo CV', 'Archivo', Arial, sans-serif; font-size: 9.2pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+  .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 67mm 1fr; page-break-after: always; overflow: hidden; }
+  .page:last-child { page-break-after: auto; }
+
+  aside { background: var(--navy); color: var(--on-navy); padding: 12mm 8mm 10mm 9mm; display: flex; flex-direction: column; gap: 6mm; }
+  .photo { width: 42mm; height: 42mm; border-radius: 50%; overflow: hidden; margin: 0 auto 1mm; border: 0.8mm solid rgba(255, 255, 255, 0.18); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+  aside h2 { margin: 0 0 2.6mm; padding-bottom: 1.6mm; border-bottom: 0.5mm solid rgba(255, 255, 255, 0.85); font-size: 10.5pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  aside ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5mm; }
+  aside li { overflow-wrap: anywhere; }
+  .contact li { display: flex; gap: 2.4mm; align-items: baseline; font-size: 8.6pt; }
+  .contact .ico { flex: none; width: 3.2mm; color: var(--on-navy-muted); font-size: 8pt; text-align: center; }
+  .contact a { text-decoration: underline; text-underline-offset: 0.5mm; text-decoration-color: rgba(255, 255, 255, 0.5); }
+  .skills dt { font-weight: 700; margin-top: 2mm; }
+  .skills dt:first-child { margin-top: 0; }
+  .skills dd { margin: 0; color: var(--on-navy-muted); }
+  .skills dl { margin: 0; }
+  .edu p { margin: 0 0 2mm; }
+  .edu .muted, .muted-n { color: var(--on-navy-muted); }
+  .langs li { display: flex; justify-content: space-between; }
+  .langs .lv { color: var(--on-navy-muted); }
+  .stats { display: grid; gap: 3mm; }
+  .stat { display: grid; grid-template-columns: 24mm 1fr; gap: 3mm; align-items: center; }
+  .stat b { font-size: 14pt; line-height: 1; font-weight: 700; font-stretch: 112%; }
+  .stat span { color: var(--on-navy-muted); font-size: 8.2pt; line-height: 1.3; }
+
+  main { padding: 13mm 12mm 10mm 11mm; display: flex; flex-direction: column; gap: 5.5mm; min-width: 0; }
+  .name { margin: 0; font-size: 27pt; line-height: 1; color: var(--navy); font-weight: 400; font-stretch: 112%; letter-spacing: -0.005em; text-transform: uppercase; }
+  .name b { font-weight: 800; }
+  .title { margin: 1.6mm 0 0; font-size: 12pt; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  main h2 { margin: 0 0 3mm; padding-bottom: 1.6mm; border-bottom: 0.4mm solid var(--navy); font-size: 11pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+  .about { margin: 0; font-size: 9.6pt; line-height: 1.5; }
+  .about + .about { margin-top: 1.6mm; }
+
+  .job { break-inside: avoid; margin-bottom: 4.4mm; padding-left: 4mm; border-left: 0.4mm solid var(--line); position: relative; }
+  .job::before { content: ''; position: absolute; left: -1.1mm; top: 1.2mm; width: 1.8mm; height: 1.8mm; background: var(--navy); }
+  .job-head { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; }
+  .job h3 { margin: 0; font-size: 10.4pt; font-weight: 700; color: var(--ink); }
+  .job .when { color: var(--muted); white-space: nowrap; font-size: 8.4pt; }
+  .job .at { margin: 0.3mm 0 1.5mm; color: var(--muted); font-size: 8.8pt; }
+  .job ul { margin: 0; padding-left: 4mm; display: grid; gap: 0.9mm; }
+  .job li::marker { color: var(--navy); }
+
+  .proj { break-inside: avoid; margin-bottom: 3.4mm; }
+  .proj h3 { margin: 0; font-size: 9.8pt; font-weight: 700; display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
+  .proj h3 a { color: var(--navy-2); font-weight: 500; font-size: 8pt; text-decoration: underline; text-underline-offset: 0.5mm; white-space: nowrap; }
+  .proj p { margin: 0.5mm 0 0; }
+  .proj .tech { color: var(--muted); font-size: 8.4pt; }
+  .foot { margin-top: auto; color: var(--muted); font-size: 8pt; border-top: 1px solid var(--line); padding-top: 2.5mm; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <aside>
+    <div class="photo"><img src="../../public/images/me.png" alt="Lachezar Dimchov" /></div>
+
+    <section class="contact">
+      <h2>Contact</h2>
+      <ul>
+        <li><span class="ico">☎</span>+45 55 21 92 82</li>
+        <li><span class="ico">✉</span><a href="mailto:Luchezar.DD@protonmail.com">Luchezar.DD@protonmail.com</a></li>
+        <li><span class="ico">⌖</span>Esbjerg, Denmark</li>
+        <li><span class="ico">◍</span><a href="https://lachezar.online/">lachezar.online</a></li>
+        <li><span class="ico">◍</span><a href="https://www.linkedin.com/in/lachezar-dimchov-4a8b852a3">LinkedIn</a></li>
+        <li><span class="ico">◍</span><a href="https://github.com/Hizashii">GitHub</a></li>
+      </ul>
+    </section>
+
+    <section class="edu">
+      <h2>Education</h2>
+      <p><b>Erhvervsakademi Sydvest</b><br /><span class="muted">2023 – 2027</span></p>
+      <ul>
+        <li>PBA in Web Development<br /><span class="muted-n">Finishing January 2027</span></li>
+        <li>AP Degree in Multimedia Design</li>
+      </ul>
+    </section>
+
+    <section class="skills">
+      <h2>Tech skills</h2>
+      <dl>
+        <dt>Frontend</dt><dd>Vue, React, Next.js, Angular, TypeScript, Tailwind CSS, HTML/CSS</dd>
+        <dt>Backend</dt><dd>Node.js, Express, NestJS, Go, Python, PHP</dd>
+        <dt>Data</dt><dd>MongoDB, PostgreSQL, SQL, Redis</dd>
+        <dt>Tools</dt><dd>Git, GitHub Actions, Jira, Figma, Adobe XD</dd>
+        <dt>Systems</dt><dd>Microsoft 365, Exchange Online, Azure, PowerShell, networking basics</dd>
+      </dl>
+    </section>
+  </aside>
+
+  <main>
+    <header>
+      <h1 class="name"><b>Lachezar</b> Dimchov</h1>
+      <p class="title">Full-stack developer</p>
+    </header>
+
+    <section>
+      <h2>About me</h2>
+      <p class="about">Full-stack developer who takes features from idea to production across the interface, the API and the data behind them. I have been a core contributor to the overhaul of Weblager's web platform, and I built the document scanning and onboarding flows at Visma Creditro. I care about speed, reliability and interfaces people understand at first sight.</p>
+      <p class="about">I started in enterprise support engineering at Microsoft and Cisco, where I learned to find root causes under pressure and explain them to anyone. I am open to engineering and technical roles of all kinds.</p>
+    </section>
+
+    <section>
+      <h2>Work experience</h2>
+
+      <article class="job">
+        <div class="job-head"><h3>Weblager</h3><span class="when">Apr 2026 – Present</span></div>
+        <p class="at">Full-stack Web Developer · Angular, TypeScript</p>
+        <ul>
+          <li>Core contributor, with the web layer team, to the overhaul that produced the platform's current production version.</li>
+          <li>Built document features and a large share of the application's features, including complex search and filtering, role-based permissions, and clearance and archive access.</li>
+          <li>Kept state, forms and data mapping consistent, tracing behaviour across the interface and the API.</li>
+        </ul>
+      </article>
+
+      <article class="job">
+        <div class="job-head"><h3>Visma Creditro</h3><span class="when">Dec 2024 – Jan 2026</span></div>
+        <p class="at">Full-stack Developer · NestJS, Go, Vue, Node.js · Scrum</p>
+        <ul>
+          <li>Built the OCR-based document scanning and extraction feature, and the document processing flows around it.</li>
+          <li>Worked on customer onboarding and interface design so new users could find their way from the first screen.</li>
+          <li>Moved caching from in-memory to Redis across microservices: cached workflows about 2.2× faster (internal benchmarks). Platform uptime rose from 92% to 97% over the period.</li>
+          <li>Built internal metrics and statistics tools for monitoring and reporting across the platform.</li>
+          <li>Created PDF templates for business workflows, and delivered localisation for Swedish, Norwegian and Finnish.</li>
+        </ul>
+      </article>
+
+      <article class="job">
+        <div class="job-head"><h3>Holdbox</h3><span class="when">Jan 2025 – Mar 2025</span></div>
+        <p class="at">Full-stack Engineer, internship · Next.js, React, Node.js, MongoDB</p>
+        <ul>
+          <li>Built and shipped a production e-commerce app and an admin dashboard end to end, supporting 1,000+ products.</li>
+          <li>Implemented the core shop: catalogue, product pages, cart, checkout and order management.</li>
+          <li>Designed the API routes and server logic, with validation, error handling and roles.</li>
+          <li>Fixed production bugs and improved conversion-critical journeys using real usage and stakeholder feedback.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <aside>
+    <section>
+      <h2>Highlights</h2>
+      <div class="stats">
+        <div class="stat"><b>92→97%</b><span>platform uptime during my time at Visma Creditro</span></div>
+        <div class="stat"><b>2.2×</b><span>faster cached workflows after the Redis migration</span></div>
+        <div class="stat"><b>1,000+</b><span>products in the e-commerce app I shipped</span></div>
+        <div class="stat"><b>5</b><span>languages, including Japanese at C2</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Languages</h2>
+      <ul class="langs">
+        <li><span>Bulgarian</span><span class="lv">Native</span></li>
+        <li><span>English</span><span class="lv">C2</span></li>
+        <li><span>Japanese</span><span class="lv">C2</span></li>
+        <li><span>Polish</span><span class="lv">B1 · understands fully</span></li>
+        <li><span>Danish</span><span class="lv">A2 · 4 years in Denmark</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Beyond code</h2>
+      <ul>
+        <li>Won an international public-speaking competition in Japanese at 17.</li>
+        <li>Supported enterprise customers including IBM, CERN and Cisco.</li>
+        <li>Explains complex systems clearly to technical and non-technical people.</li>
+      </ul>
+    </section>
+  </aside>
+
+  <main>
+    <section>
+      <h2>Work experience, continued</h2>
+
+      <article class="job">
+        <div class="job-head"><h3>Microsoft</h3><span class="when">Apr 2023 – Sep 2023</span></div>
+        <p class="at">Technical Support Engineer, Office 365</p>
+        <ul>
+          <li>Diagnosed and resolved complex Exchange Online, Azure, licensing and commerce problems for enterprise customers, including IBM, CERN and Cisco.</li>
+          <li>Used PowerShell and CMD scripting to troubleshoot and fix issues, and documented every finding for the customer.</li>
+          <li>Worked with senior engineers and escalation teams to find root causes of recurring issues and put long-term fixes in place.</li>
+        </ul>
+      </article>
+
+      <article class="job">
+        <div class="job-head"><h3>Cisco</h3><span class="when">Nov 2022 – Apr 2023</span></div>
+        <p class="at">Technical Support Advisor</p>
+        <ul>
+          <li>Troubleshot network connectivity, hardware and account problems for customers across phone, email and chat.</li>
+          <li>Documented each case in the internal CRM and escalated network cases to the networking team with full diagnostic notes.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Selected projects</h2>
+
+      <article class="proj">
+        <h3>SPECTRE · cloud attack-path analysis <a href="https://github.com/Hizashii/SPECTURE">github.com/Hizashii/SPECTURE</a></h3>
+        <p>Finds how permissions chain into access to sensitive data in an AWS-style environment, then tests whether a fix closes the path without breaking required access. Deterministic, with every finding traced to its policy statement.</p>
+        <p class="tech">Python, FastAPI, SQLite, React, TypeScript</p>
+      </article>
+
+      <article class="proj">
+        <h3>Applyer · AI job applications <a href="https://applyer.dk/">applyer.dk</a></h3>
+        <p>Founding engineer on a live job-search product for the Danish market. Applicants swipe on roles, the AI drafts a tailored application, and nothing is sent until they approve it.</p>
+      </article>
+
+      <article class="proj">
+        <h3>DockProof · delivery reconciliation <a href="https://github.com/Sinyedu/Hackathon">github.com/Sinyedu/Hackathon</a></h3>
+        <p>Hackathon team project. Compares a purchase order with a delivery note, finds shortages and drafts a supplier claim for human approval, using local OCR and a small local model.</p>
+        <p class="tech">React, FastAPI, RapidOCR, Ollama</p>
+      </article>
+    </section>
+
+    <p class="foot">Portfolio with case studies and live demos: <a href="https://lachezar.online/">lachezar.online</a></p>
+  </main>
+</section>
+
+</body>
+</html>

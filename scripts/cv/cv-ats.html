@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Lachezar Dimchov – CV</title>
+<style>
+  @page { size: A4; margin: 15mm 17mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.4; color: #111; }
+  a { color: inherit; text-decoration: none; }
+  h1 { margin: 0; font-size: 20pt; letter-spacing: 0.01em; }
+  .sub { margin: 1mm 0 0; font-size: 11pt; color: #333; }
+  .contact { margin: 2mm 0 0; font-size: 9.4pt; }
+  h2 { margin: 5.5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.4mm solid #111; font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.06em; }
+  p { margin: 0 0 1.6mm; }
+  .job { margin-bottom: 3.6mm; break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 6mm; }
+  .row b { font-size: 10.4pt; }
+  .when { white-space: nowrap; color: #333; }
+  .at { margin: 0 0 1mm; color: #333; }
+  ul { margin: 0; padding-left: 5mm; }
+  li { margin-bottom: 0.7mm; }
+  .skills p { margin-bottom: 0.8mm; }
+</style>
+</head>
+<body>
+<h1>Lachezar Dimchov</h1>
+<p class="sub">Full-stack Developer</p>
+<p class="contact">Esbjerg, Denmark · +45 55 21 92 82 · Luchezar.DD@protonmail.com<br />
+Portfolio: lachezar.online · LinkedIn: linkedin.com/in/lachezar-dimchov-4a8b852a3 · GitHub: github.com/Hizashii</p>
+
+<h2>Summary</h2>
+<p>Full-stack developer who takes features from idea to production across the interface, the API and the data behind them. Core contributor to the overhaul of Weblager's web platform, and builder of the document scanning and onboarding flows at Visma Creditro. Background in enterprise support engineering at Microsoft and Cisco. Open to engineering and technical roles of all kinds.</p>
+
+<h2>Skills</h2>
+<div class="skills">
+  <p><b>Frontend:</b> Vue, React, Next.js, Angular, TypeScript, Tailwind CSS, HTML, CSS</p>
+  <p><b>Backend:</b> Node.js, Express, NestJS, Go, Python, PHP</p>
+  <p><b>Data:</b> MongoDB, PostgreSQL, SQL, Redis</p>
+  <p><b>Tools:</b> Git, GitHub Actions, Jira, Figma, Adobe XD, Scrum</p>
+  <p><b>Systems:</b> Microsoft 365, Exchange Online, Azure, PowerShell, networking basics</p>
+</div>
+
+<h2>Work Experience</h2>
+
+<div class="job">
+  <div class="row"><b>Full-stack Web Developer, Weblager</b><span class="when">Apr 2026 – Present</span></div>
+  <ul>
+    <li>Core contributor, with the web layer team, to the overhaul that produced the platform's current production version (Angular, TypeScript).</li>
+    <li>Built document features and a large share of the application's features, including complex search and filtering, role-based permissions, and clearance and archive access.</li>
+    <li>Kept state, forms and data mapping consistent, tracing behaviour across the interface and the API.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="row"><b>Full-stack Developer, Visma Creditro</b><span class="when">Dec 2024 – Jan 2026</span></div>
+  <ul>
+    <li>Built the OCR-based document scanning and extraction feature, and the document processing flows around it.</li>
+    <li>Worked on customer onboarding and interface design so new users could find their way from the first screen.</li>
+    <li>Moved caching from in-memory to Redis across microservices: cached workflows about 2.2x faster (internal benchmarks). Platform uptime rose from 92% to 97% over the period.</li>
+    <li>Built internal metrics and statistics tools for monitoring and reporting across the platform.</li>
+    <li>Created PDF templates for business workflows, and delivered localisation for Swedish, Norwegian and Finnish.</li>
+    <li>Stack: NestJS, Go, Vue, Node.js, Redis. Worked in Scrum.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="row"><b>Full-stack Engineer (internship), Holdbox</b><span class="when">Jan 2025 – Mar 2025</span></div>
+  <ul>
+    <li>Built and shipped a production e-commerce app and an admin dashboard end to end, supporting 1,000+ products (Next.js, React, Node.js, MongoDB).</li>
+    <li>Implemented the core shop: catalogue, product pages, cart, checkout and order management.</li>
+    <li>Designed the API routes and server logic, with validation, error handling and roles.</li>
+    <li>Fixed production bugs and improved conversion-critical journeys using real usage and stakeholder feedback.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="row"><b>Technical Support Engineer, Office 365, Microsoft</b><span class="when">Apr 2023 – Sep 2023</span></div>
+  <ul>
+    <li>Diagnosed and resolved complex Exchange Online, Azure, licensing and commerce problems for enterprise customers, including IBM, CERN and Cisco.</li>
+    <li>Used PowerShell and CMD scripting to troubleshoot and fix issues, and documented every finding for the customer.</li>
+    <li>Worked with senior engineers and escalation teams to find root causes of recurring issues and put long-term fixes in place.</li>
+  </ul>
+</div>
+
+<div class="job">
+  <div class="row"><b>Technical Support Advisor, Cisco</b><span class="when">Nov 2022 – Apr 2023</span></div>
+  <ul>
+    <li>Troubleshot network connectivity, hardware and account problems for customers across phone, email and chat.</li>
+    <li>Documented each case in the internal CRM and escalated network cases to the networking team with full diagnostic notes.</li>
+  </ul>
+</div>
+
+<h2>Selected Projects</h2>
+<ul>
+  <li><b>SPECTRE</b> (github.com/Hizashii/SPECTURE): finds how permissions chain into access to sensitive data in an AWS-style environment and tests whether a fix closes the path without breaking required access. Python, FastAPI, React, TypeScript.</li>
+  <li><b>Applyer</b> (applyer.dk): founding engineer on a live AI job-application product for the Danish market.</li>
+  <li><b>DockProof</b> (github.com/Sinyedu/Hackathon): hackathon team project that reconciles purchase orders with delivery notes and drafts supplier claims. React, FastAPI, local OCR.</li>
+</ul>
+
+<h2>Education</h2>
+<div class="job">
+  <div class="row"><b>Erhvervsakademi Sydvest</b><span class="when">2023 – 2027</span></div>
+  <ul>
+    <li>Professional Bachelor (PBA) in Web Development, finishing January 2027</li>
+    <li>AP Degree in Multimedia Design</li>
+  </ul>
+</div>
+
+<h2>Languages</h2>
+<p>Bulgarian (native) · English (C2) · Japanese (C2) · Polish (B1, understands fully) · Danish (A2, 4 years in Denmark)</p>
+</body>
+</html>
