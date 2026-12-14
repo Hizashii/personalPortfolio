@@ -103,7 +103,7 @@ export const experiments: Experiment[] = [
 
 /* Source repositories for the experiments that have a card in Selected projects. */
 export const experimentRepos: Record<string, string> = {
-  kiwi: 'https://github.com/Sinyedu/Hackathon',
+  kiwi: 'https://github.com/Sinyedu/Hackathon/tree/main/kiwi',
   dockproof: 'https://github.com/Sinyedu/Hackathon',
   qwaiter: 'https://github.com/Sinyedu/Spisnem',
 };

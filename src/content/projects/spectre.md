@@ -6,7 +6,7 @@ summary: Cloud permissions chain together in ways nobody reads end to end. SPECT
 role: Solo engineer · Security tooling
 stack: [Python, FastAPI, React, TypeScript, SQLite]
 outcome: 'Deterministic engine: no LLM takes part in any decision.'
-repo: https://github.com/Hizashii/SPECTURE
+repo: https://github.com/Hizashii/SPECTRE
 problem: In AWS, no single permission looks dangerous. A developer can assume a deploy role, which can read a secret, which opens the customer database. The risk is the chain, and reading policies one by one hides it.
 approach: A deterministic engine applies a documented subset of AWS IAM rules, traces every path to the exact policy line behind it, and re-runs the analysis on a copy of the environment after each proposed fix.
 results: 'Ships with three synthetic scenarios: a four-step critical path, a one-step critical path, and one environment that is correctly found safe.'
